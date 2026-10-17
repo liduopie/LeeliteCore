@@ -10,8 +10,6 @@
 
 	<ItemGroup>
 	  <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.4" />
-	  <PackageReference Include="Skoruba.IdentityServer4.Admin.BusinessLogic" Version="2.0.1" />
-	  <PackageReference Include="Skoruba.IdentityServer4.Admin.BusinessLogic.Identity" Version="2.0.1" />
 	</ItemGroup>
 
 	<ItemGroup>

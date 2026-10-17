@@ -5,15 +5,15 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<PackageReference Include="OpenIddict.Core" Version="7.7.2" />
 		<PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.4" />
 		<PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.4" />
 		<PackageReference Include="Microsoft.Extensions.Identity.Stores" Version="10.0.4" />
-		<PackageReference Include="Skoruba.IdentityServer4.Admin.EntityFramework" Version="2.0.1" />
 	</ItemGroup>
 
 	<ItemGroup>
 	  <ProjectReference Include="..\..\..\Core\Leelite.Core\Leelite.Core.csproj" />
 	  <ProjectReference Include="..\..\..\Extensions\Leelite.Extensions.EntityFramework\Leelite.Extensions.EntityFramework.csproj" />
-	  <ProjectReference Include="..\..\Identity\Leelite.Modules.Identity\Leelite.Modules.Identity.csproj" />
+	  <ProjectReference Include="..\..\..\IdentityServer\Leelite.Modules.IdentityServer\Leelite.Modules.IdentityServer.csproj" />
 	</ItemGroup>
 </Project>

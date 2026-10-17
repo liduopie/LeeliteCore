@@ -1,6 +1,6 @@
-﻿using Leelite.Commons.Host;
+using Leelite.Commons.Host;
 using Leelite.Core.Module;
-using Leelite.Modules.IdentityServer.Admin.Contexts;
+using Leelite.Modules.IdentityServer.Admin.Services;
 
 using Microsoft.Extensions.DependencyInjection;
 
@@ -12,11 +12,9 @@ namespace Leelite.Modules.IdentityServer.Admin
         {
             var services = context.ServiceDescriptors;
 
-            services.AddDbContext<AdminLogContext>("IdentityServerAdmin");
-            services.AddDbContext<AdminAuditLogContext>("IdentityServerAdmin");
-
-            services.AddHealthChecks().AddDbContextCheck<AdminLogContext>(nameof(AdminLogContext), tags: new[] { "database" });
-            services.AddHealthChecks().AddDbContextCheck<AdminAuditLogContext>(nameof(AdminAuditLogContext), tags: new[] { "database" });
+            // OpenIddict 管理：数据访问由 IdentityServer 模块的 OpenIddictDbContext 提供
+            services.AddTransient<IOpenIddictApplicationService, OpenIddictApplicationService>();
+            services.AddTransient<IOpenIddictScopeService, OpenIddictScopeService>();
         }
     }
 }

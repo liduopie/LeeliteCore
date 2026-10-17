@@ -244,6 +244,16 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Leelite.Modules.MessageCent
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Leelite.Modules.MessageCenter.SignalR", "src\Modules\Message\Leelite.Modules.MessageCenter.SignalR\Leelite.Modules.MessageCenter.SignalR.csproj", "{DE90AA29-6005-405F-BF39-0E7D69870E0B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Leelite.Modules.IdentityServer.Admin", "src\Modules\IdentityServerAdmin\Leelite.Modules.IdentityServer.Admin\Leelite.Modules.IdentityServer.Admin.csproj", "{C4D5F1A5-6FCB-474E-8980-8387D450E264}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Leelite.Modules.IdentityServer.Admin.Api", "src\Modules\IdentityServerAdmin\Leelite.Modules.IdentityServer.Admin.Api\Leelite.Modules.IdentityServer.Admin.Api.csproj", "{CCCCC4D3-91A6-4283-B4AD-9C5A3152361C}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{827E0CD3-B72D-47B6-A68D-7590B98EB39B}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Modules", "Modules", "{EC447DCF-ABFA-6E24-52A5-D7FD48A5C558}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "IdentityServerAdmin", "IdentityServerAdmin", "{04D62A25-9817-D493-1670-811FC6EE3888}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -1226,6 +1236,30 @@ Global
 		{DE90AA29-6005-405F-BF39-0E7D69870E0B}.Release|x64.Build.0 = Release|Any CPU
 		{DE90AA29-6005-405F-BF39-0E7D69870E0B}.Release|x86.ActiveCfg = Release|Any CPU
 		{DE90AA29-6005-405F-BF39-0E7D69870E0B}.Release|x86.Build.0 = Release|Any CPU
+		{C4D5F1A5-6FCB-474E-8980-8387D450E264}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C4D5F1A5-6FCB-474E-8980-8387D450E264}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C4D5F1A5-6FCB-474E-8980-8387D450E264}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{C4D5F1A5-6FCB-474E-8980-8387D450E264}.Debug|x64.Build.0 = Debug|Any CPU
+		{C4D5F1A5-6FCB-474E-8980-8387D450E264}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{C4D5F1A5-6FCB-474E-8980-8387D450E264}.Debug|x86.Build.0 = Debug|Any CPU
+		{C4D5F1A5-6FCB-474E-8980-8387D450E264}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C4D5F1A5-6FCB-474E-8980-8387D450E264}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C4D5F1A5-6FCB-474E-8980-8387D450E264}.Release|x64.ActiveCfg = Release|Any CPU
+		{C4D5F1A5-6FCB-474E-8980-8387D450E264}.Release|x64.Build.0 = Release|Any CPU
+		{C4D5F1A5-6FCB-474E-8980-8387D450E264}.Release|x86.ActiveCfg = Release|Any CPU
+		{C4D5F1A5-6FCB-474E-8980-8387D450E264}.Release|x86.Build.0 = Release|Any CPU
+		{CCCCC4D3-91A6-4283-B4AD-9C5A3152361C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CCCCC4D3-91A6-4283-B4AD-9C5A3152361C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CCCCC4D3-91A6-4283-B4AD-9C5A3152361C}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{CCCCC4D3-91A6-4283-B4AD-9C5A3152361C}.Debug|x64.Build.0 = Debug|Any CPU
+		{CCCCC4D3-91A6-4283-B4AD-9C5A3152361C}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{CCCCC4D3-91A6-4283-B4AD-9C5A3152361C}.Debug|x86.Build.0 = Debug|Any CPU
+		{CCCCC4D3-91A6-4283-B4AD-9C5A3152361C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CCCCC4D3-91A6-4283-B4AD-9C5A3152361C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CCCCC4D3-91A6-4283-B4AD-9C5A3152361C}.Release|x64.ActiveCfg = Release|Any CPU
+		{CCCCC4D3-91A6-4283-B4AD-9C5A3152361C}.Release|x64.Build.0 = Release|Any CPU
+		{CCCCC4D3-91A6-4283-B4AD-9C5A3152361C}.Release|x86.ActiveCfg = Release|Any CPU
+		{CCCCC4D3-91A6-4283-B4AD-9C5A3152361C}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -1335,6 +1369,10 @@ Global
 		{FCC1AA3A-BF68-43AE-8103-AA953300286C} = {D0F1B21D-44C6-414F-B156-107EA8CD6514}
 		{763716B2-9BAF-43C4-9EAB-ED36603BB9F0} = {D0F1B21D-44C6-414F-B156-107EA8CD6514}
 		{DE90AA29-6005-405F-BF39-0E7D69870E0B} = {D0F1B21D-44C6-414F-B156-107EA8CD6514}
+		{C4D5F1A5-6FCB-474E-8980-8387D450E264} = {AD3EA350-550D-11E9-96D4-43632D1317F9}
+		{CCCCC4D3-91A6-4283-B4AD-9C5A3152361C} = {AD3EA350-550D-11E9-96D4-43632D1317F9}
+		{EC447DCF-ABFA-6E24-52A5-D7FD48A5C558} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{04D62A25-9817-D493-1670-811FC6EE3888} = {EC447DCF-ABFA-6E24-52A5-D7FD48A5C558}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {DD9646C5-68C6-4F19-BFFB-7007409F3D53}

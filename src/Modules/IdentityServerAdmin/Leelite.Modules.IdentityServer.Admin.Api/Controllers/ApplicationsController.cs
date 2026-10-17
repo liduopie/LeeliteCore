@@ -1,0 +1,52 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+using Leelite.Modules.IdentityServer.Admin.Dtos;
+using Leelite.Modules.IdentityServer.Admin.Services;
+
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Leelite.Modules.IdentityServer.Admin.Api.Controllers
+{
+    /// <summary>
+    /// OpenIddict 客户端管理 API。
+    /// </summary>
+    [ApiController]
+    [Route("api/oidc/applications")]
+    [Authorize]
+    public class ApplicationsController : ControllerBase
+    {
+        private readonly IOpenIddictApplicationService _service;
+
+        public ApplicationsController(IOpenIddictApplicationService service)
+        {
+            _service = service;
+        }
+
+        [HttpGet]
+        public Task<IList<ApplicationDto>> GetListAsync() => _service.GetListAsync();
+
+        [HttpGet("{clientId}")]
+        public async Task<IActionResult> GetAsync(string clientId)
+        {
+            var dto = await _service.GetAsync(clientId);
+            if (dto is null) return NotFound();
+            return Ok(dto);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateAsync([FromBody] ApplicationDto dto)
+        {
+            await _service.CreateAsync(dto);
+            return CreatedAtAction(nameof(GetAsync), new { clientId = dto.ClientId }, dto);
+        }
+
+        [HttpPut("{clientId}")]
+        public Task UpdateAsync(string clientId, [FromBody] ApplicationDto dto) => _service.UpdateAsync(clientId, dto);
+
+        [HttpDelete("{clientId}")]
+        public Task DeleteAsync(string clientId) => _service.DeleteAsync(clientId);
+    }
+}

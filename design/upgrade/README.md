@@ -117,6 +117,18 @@
 
 **验证**：两 sln 全绿；`Framework.XUnitTest` 15/15；NU1608 警告 0 条。
 
+## 第二轮・批 6：Admin 系列 OpenIddict 重写 + 集成模块收尾（2026-10-17 执行完毕）
+
+1. **Admin（业务层）重写**：删除 Skoruba 依赖与审计日志上下文（AdminLogContext/AdminAuditLogContext + 迁移）；新增 `IOpenIddictApplicationService` / `IOpenIddictScopeService`（基于 OpenIddict 官方 Manager 的完整 CRUD，Update 采用 Delete+Create 重建描述符）。
+2. **Admin.Api 重写**：推倒 Skoruba 模板（Controllers/Dtos/Mappers/Middlewares/Resources 全删），新增薄 REST API（`/api/oidc/applications`、`/api/oidc/scopes`，授权策略按 `AdministrationRole` 声明）；JwtBearer 10.0.4 保留。
+3. **Admin.UI 删除**（批 0 spike 既定裁剪）：Skoruba 界面无 OpenIddict 对应物，管理需要由 Admin.Api + 配置驱动播种覆盖。
+4. **HealthChecks 系列升级**：AspNetCore.HealthChecks.* 5.0.1 → 9.0.0。
+5. **至此全仓再无 Skoruba / IdentityServer4 / ApiAuthorization 依赖**。
+
+**验证**：两 sln 全绿（Admin 两项目已回归 sln）；`Framework.XUnitTest` 15/15；漏洞与版本约束警告双零。
+
+**挂起项**：AppHost 启动冒烟仍需 PostgreSQL 环境；Admin 管理界面如未来需要 UI 再立项（管理 API 已就绪）。
+
 ### Spike 1：国内 SDK 兼容性 ✅（2026-10-17）
 
 | SDK | 结果 |

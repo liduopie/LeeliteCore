@@ -1,18 +1,10 @@
-﻿using IdentityModel;
+using System.Linq;
 
 using Leelite.Commons.Host;
 using Leelite.Core.Module;
-using Leelite.Modules.IdentityServer.Admin.Api.Configuration;
-using Leelite.Modules.IdentityServer.Admin.Api.Configuration.Constants;
-using Leelite.Modules.IdentityServer.Admin.Api.ExceptionHandling;
-using Leelite.Modules.IdentityServer.Admin.Api.Resources;
-using Leelite.Modules.IdentityServer.Admin.Contexts;
-using Leelite.Modules.IdentityServer.Contexts;
 
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-
-using Skoruba.AuditLogging.EntityFramework.Entities;
 
 namespace Leelite.Modules.IdentityServer.Admin.Api
 {
@@ -22,35 +14,17 @@ namespace Leelite.Modules.IdentityServer.Admin.Api
         {
             var services = context.ServiceDescriptors;
 
-            IConfiguration configuration = context.HostServices.GetService<IConfiguration>();
+            var configuration = context.HostServices.GetService<IConfiguration>();
 
-            var identityConfiguration = configuration.GetSection("IdentityServer");
+            // 管理员授权策略：角色声明为 Admin 的用户或客户端可访问管理 API
+            var administrationRole = configuration["IdentityServer:AdminApiConfiguration:AdministrationRole"] ?? "Admin";
 
-            var adminApiConfiguration = identityConfiguration.GetSection(nameof(AdminApiConfiguration)).Get<AdminApiConfiguration>();
-
-            services.AddSingleton(adminApiConfiguration);
-
-            services.AddScoped<ControllerExceptionFilterAttribute>();
-            services.AddScoped<IApiErrorResources, ApiErrorResources>();
-
-            // Add authorization services
             services.AddAuthorization(options =>
             {
-                options.AddPolicy(AuthorizationConsts.AdministrationPolicy,
-                    policy =>
-                        policy.RequireAssertion(context => context.User.HasClaim(c =>
-                                (c.Type == JwtClaimTypes.Role && c.Value == adminApiConfiguration.AdministrationRole) ||
-                                (c.Type == $"client_{JwtClaimTypes.Role}" && c.Value == adminApiConfiguration.AdministrationRole)
-                            )
-                        ));
+                options.AddPolicy("IdentityServerAdminAdministration",
+                    policy => policy.RequireAssertion(ctx => ctx.User.HasClaim(c =>
+                        c.Type == "role" && c.Value == administrationRole)));
             });
-
-            services.AddAdminServices<ConfigurationContext, PersistedGrantContext, AdminLogContext>();
-
-            services.AddAdminApiCors(adminApiConfiguration);
-
-            services.AddAuditEventLogging<AdminAuditLogContext, AuditLog>(identityConfiguration);
-
         }
     }
 }
