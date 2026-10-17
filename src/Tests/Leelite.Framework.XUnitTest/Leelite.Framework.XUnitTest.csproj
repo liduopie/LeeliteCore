@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Framework\Leelite.Framework.Domain\Leelite.Framework.Domain.csproj" />
+    <ProjectReference Include="..\..\Framework\Leelite.Framework.EntityFramework\Leelite.Framework.EntityFramework.csproj" />
   </ItemGroup>
 
 </Project>

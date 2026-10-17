@@ -25,6 +25,11 @@ namespace Leelite.Core.Messaging
         /// 将消息广播给全部 <see cref="INotificationHandler{TNotification}"/> 处理器（按注册顺序依次执行）。
         /// </summary>
         Task Publish<TNotification>(TNotification notification, CancellationToken cancellationToken = default) where TNotification : INotification;
+
+        /// <summary>
+        /// 非泛型形式的多播分发（供工作单元等持有事件集合的场景使用）。
+        /// </summary>
+        Task Publish(object notification, CancellationToken cancellationToken = default);
     }
 
     public class MessageDispatcher : IMessageDispatcher
@@ -58,6 +63,16 @@ namespace Leelite.Core.Messaging
         }
 
         public async Task Publish<TNotification>(TNotification notification, CancellationToken cancellationToken = default) where TNotification : INotification
+        {
+            await PublishCore(notification, cancellationToken).ConfigureAwait(false);
+        }
+
+        public async Task Publish(object notification, CancellationToken cancellationToken = default)
+        {
+            await PublishCore(notification, cancellationToken).ConfigureAwait(false);
+        }
+
+        private async Task PublishCore(object notification, CancellationToken cancellationToken)
         {
             if (notification is null) throw new ArgumentNullException(nameof(notification));
 
