@@ -16,7 +16,7 @@ namespace Microsoft.Extensions.DependencyInjection
             services.AddSingleton<IConnectionStringFactory, ConfigConnectionStringFactory>();
             services.AddScoped<IConnectionFactory, DefaultConnectionFactory>();
 
-            AddDbProviders();
+            DbProviderFactories.RegisterFactory("Npgsql", Npgsql.NpgsqlFactory.Instance);
 
             services.AddSingleton<IProviderTypeOptions>(c =>
             {
@@ -24,14 +24,6 @@ namespace Microsoft.Extensions.DependencyInjection
             });
         }
 
-
-        private static void AddDbProviders()
-        {
-            DbProviderFactories.RegisterFactory("Npgsql", Npgsql.NpgsqlFactory.Instance);
-            DbProviderFactories.RegisterFactory("Sqlite", Data.Sqlite.SqliteFactory.Instance);
-            DbProviderFactories.RegisterFactory("SqlClient", Data.SqlClient.SqlClientFactory.Instance);
-            DbProviderFactories.RegisterFactory("MySql", MySqlConnector.MySqlConnectorFactory.Instance);
-        }
 
         public static void AddDbContext<TContext>(this IServiceCollection services, string connectionStringName, bool separateMigrations = false, Action<IServiceProvider, DbContextOptionsBuilder> optionsAction = null)
              where TContext : DbContext
@@ -57,31 +49,12 @@ namespace Microsoft.Extensions.DependencyInjection
                     case DatabaseProviderType.InMemory:
                         builder.UseInMemoryDatabase(connectionStringName);
                         break;
-                    case DatabaseProviderType.Sqlite:
-                        builder.UseSqlite(_connectionFactory.GetConnection(connectionStringName), c => c.MigrationsAssembly(migrationsAssemblyName));
-                        break;
-                    case DatabaseProviderType.SqlClient:
-                        builder.UseSqlServer(_connectionFactory.GetConnection(connectionStringName), c => c.MigrationsAssembly(migrationsAssemblyName));
-                        break;
-                    case DatabaseProviderType.MySql:
-                        var serverVersion = new MySqlServerVersion(new Version(5, 7, 0));
-                        builder.UseMySql(
-                            _connectionFactory.GetConnection(connectionStringName),
-                            serverVersion,
-                            c =>
-                            {
-                                c.MigrationsAssembly(migrationsAssemblyName);
-
-                                c.UseMicrosoftJson();
-
-                                c.EnableIndexOptimizedBooleanColumns();
-                            });
-                        break;
                     case DatabaseProviderType.Npgsql:
                         builder.UseNpgsql(_connectionFactory.GetConnection(connectionStringName), c => c.MigrationsAssembly(migrationsAssemblyName));
                         break;
                     default:
-                        throw new ArgumentOutOfRangeException(dbProviderName.ToString(), $@"The value needs to be one of {string.Join(", ", Enum.GetNames(typeof(DatabaseProviderType)))}.");
+                        // 数据库 provider 已精简为 InMemory（测试）与 Npgsql（生产），其余类型不再支持
+                        throw new ArgumentOutOfRangeException(dbProviderName.ToString(), $@"The value needs to be one of {DatabaseProviderType.InMemory}, {DatabaseProviderType.Npgsql}.");
                 }
 
                 optionsAction?.Invoke(serviceProvider, builder);

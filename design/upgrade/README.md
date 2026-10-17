@@ -108,6 +108,15 @@
 
 **待办移交**：AppHost 启动冒烟需 PostgreSQL 环境（本机未运行）；OpenIddict 的 PostgreSQL EF 迁移生成（宿主侧 `dotnet ef`）；Admin 系列 OpenIddict 重写（批 6）；授权码流端到端验证（Angular 前端联调，随批 6 冒烟）。
 
+## 第二轮・批 5：数据库通道收尾与 OpenIddict 迁移（2026-10-17 执行完毕）
+
+1. **OpenIddict PostgreSQL 迁移生成**：`OpenIddictDesignTimeFactory` + `dotnet ef migrations add OpenIddictInitial`（Applications/Authorizations/Scopes/Tokens 四表）；基座模块补 `EF Design` 包（PrivateAssets）。
+2. **provider 清理补完（批 1 遗留的静默失败）**：批 1 的删除脚本因缩进不匹配未生效，Pomelo 5.0.1 残留引发 NU1608 警告被本批捕获 —— `Extensions.EntityFramework` 真正删除 Sqlite/SqlServer/Pomelo×2；`AddDbContext` 的 provider switch 精简为 **InMemory（测试）/ Npgsql（生产）** 两分支；`DbProviderFactories` 仅注册 Npgsql。
+3. **`MessageCenter.MySql` 模块删除**（决策 #5 闭环）：项目目录移除、sln 条目移除、ConsoleHost 引用修正；`MessageDesignTimeFactory` 的 MySql 分支移除。
+4. **FluentValidation 10.3 → 11.3.1**：12.x 已移除 `FluentValidation.AspNetCore` 集成包（官方停止维护 AspNetCore 集成线），全系统一 11.3.1；TimeZoneConverter → 7.0.0；IdHelper 确认 1.4.1 即最新。
+
+**验证**：两 sln 全绿；`Framework.XUnitTest` 15/15；NU1608 警告 0 条。
+
 ### Spike 1：国内 SDK 兼容性 ✅（2026-10-17）
 
 | SDK | 结果 |
