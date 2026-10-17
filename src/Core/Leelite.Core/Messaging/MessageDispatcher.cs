@@ -57,7 +57,7 @@ namespace Leelite.Core.Messaging
 
             var handle = handlerType.GetMethod("Handle", new[] { request.GetType(), typeof(CancellationToken) })!;
 
-            var task = (Task<TResponse>)handle.Invoke(handler, new object[] { request, cancellationToken })!;
+            var task = (Task<TResponse>)InvokeHandle(handle, handler, request, cancellationToken);
 
             return await task.ConfigureAwait(false);
         }
@@ -87,7 +87,22 @@ namespace Leelite.Core.Messaging
 
             foreach (var handler in handlers)
             {
-                await ((Task)handle.Invoke(handler, new object[] { notification, cancellationToken })!).ConfigureAwait(false);
+                await ((Task)InvokeHandle(handle, handler, notification, cancellationToken))!.ConfigureAwait(false);
+            }
+        }
+
+        /// <summary>
+        /// 反射调用处理器并透传业务异常（解开 TargetInvocationException 包装）。
+        /// </summary>
+        private static object InvokeHandle(MethodInfo handle, object handler, object message, CancellationToken cancellationToken)
+        {
+            try
+            {
+                return handle.Invoke(handler, new[] { message, cancellationToken })!;
+            }
+            catch (TargetInvocationException ex) when (ex.InnerException is not null)
+            {
+                throw ex.InnerException;
             }
         }
     }

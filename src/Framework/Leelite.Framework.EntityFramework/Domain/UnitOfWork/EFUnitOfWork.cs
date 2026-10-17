@@ -5,6 +5,7 @@ using System.Data.Common;
 
 using Leelite.Core.Messaging;
 using Leelite.Framework.Domain.Context;
+using Leelite.Framework.EntityFramework.Domain.Outbox;
 
 namespace Leelite.Framework.Domain.UnitOfWork
 {
@@ -19,13 +20,16 @@ namespace Leelite.Framework.Domain.UnitOfWork
 
         private readonly IMessageDispatcher _dispatcher;
 
-        public EFUnitOfWork(IMessageDispatcher dispatcher) : this(IsolationLevel.ReadCommitted, dispatcher) { }
+        private readonly IOutboxDispatcher _outboxDispatcher;
 
-        public EFUnitOfWork(IsolationLevel isolationLevel, IMessageDispatcher dispatcher = null)
+        public EFUnitOfWork(IMessageDispatcher dispatcher, IOutboxDispatcher outboxDispatcher = null) : this(IsolationLevel.ReadCommitted, dispatcher, outboxDispatcher) { }
+
+        public EFUnitOfWork(IsolationLevel isolationLevel, IMessageDispatcher dispatcher = null, IOutboxDispatcher outboxDispatcher = null)
         {
             Id = Guid.NewGuid();
             _isolationLevel = isolationLevel;
             _dispatcher = dispatcher;
+            _outboxDispatcher = outboxDispatcher;
         }
 
         /// <inheritdoc/>
@@ -111,6 +115,8 @@ namespace Leelite.Framework.Domain.UnitOfWork
                 return;
             }
 
+            var failed = new List<(object Event, Exception Error)>();
+
             foreach (var @event in pending)
             {
                 try
@@ -120,8 +126,21 @@ namespace Leelite.Framework.Domain.UnitOfWork
                 }
                 catch (Exception ex)
                 {
-                    // 事件分发失败不回滚已提交事务，由调用方日志暴露（可靠性由 Outbox 阶段解决）
-                    throw new InvalidOperationException($"领域事件分发失败：{@event.GetType().Name}", ex);
+                    // 分发失败不回滚已提交事务：落发件箱等待重试，无法落库时仅记录
+                    failed.Add((@event, ex));
+                }
+            }
+
+            foreach (var (evt, error) in failed)
+            {
+                try
+                {
+                    _outboxDispatcher?.EnqueueAsync(evt, error.Message).GetAwaiter().GetResult();
+                }
+                catch (Exception enqueueError)
+                {
+                    throw new InvalidOperationException(
+                        $"领域事件分发与发件箱落库均失败：{evt.GetType().Name}", enqueueError);
                 }
             }
         }

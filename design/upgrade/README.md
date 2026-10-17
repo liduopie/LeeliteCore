@@ -194,6 +194,17 @@
 
 **验证**：两 sln 全绿；18/18 测试；运行时冒烟（登录页 200 + authorize 302，覆盖查询栈与命令链的映射路径）。
 
+## 事件体系第二阶段：Outbox 可靠性（2026-10-17 执行完毕）
+
+1. **`EventOutbox` / `OutboxContext` / `OutboxDispatcher`**（`Framework.EntityFramework/Domain/Outbox/`，与业务同库 Default 连接）：分发失败的事件落库（JSON 负载 + 程序集限定名），重试成功移除，累计 `TryCount`，上限 10 次后放弃并保留 `LastError`。
+2. **务实折中（best-effort Outbox）**：正常路径零额外表操作，仅分发失败时落库 —— 覆盖"处理器偶发失败"的重试需求；严格同事务先写后发的经典 Outbox 留作接入 MessageCenter 外部投递时的升级路径。
+3. **`EFUnitOfWork.DispatchEvents` 失败路径接入**：单事件失败不再抛出中断，收集后批量落发件箱；落库也失败才抛出（此时事件确实无处安放）。
+4. **`OutboxDispatchJob`**：每分钟扫描重投（`[RecurringJob("*/1 * * * *")]` 挂现有 Hangfire 约定体系）。
+5. **`MessageDispatcher` 增强**：反射调用的 `TargetInvocationException` 解包透传业务异常。
+6. **PostgreSQL 迁移**：`OutboxInitial`（EventOutbox 表），宿主启动自动应用。
+
+**验证**：`Framework.XUnitTest` 24/24（新增发件箱三测：失败落库 / 重试成功移除 / 超限放弃）；冒烟：OutboxContext 自动迁移、登录页 + discovery 200、发件箱表建立。
+
 ### Spike 1：国内 SDK 兼容性 ✅（2026-10-17）
 
 | SDK | 结果 |
