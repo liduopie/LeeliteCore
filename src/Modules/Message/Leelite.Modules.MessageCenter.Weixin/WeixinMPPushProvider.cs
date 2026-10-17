@@ -67,7 +67,7 @@ namespace Leelite.Modules.MessageCenter.Weixin
                                                         .UseSenparcGlobal();
 
             WriteLineString("完成 RegisterService.Start().UseSenparcGlobal()  启动设置");
-            WriteLineString($"设定程序目录为：{Senparc.CO2NET.Config.RootDictionaryPath}");
+            WriteLineString($"设定程序目录为：{Senparc.CO2NET.Config.RootDirectoryPath}");
 
             #region CO2NET 全局配置
 

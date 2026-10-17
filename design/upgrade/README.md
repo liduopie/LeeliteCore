@@ -66,6 +66,17 @@
 
 **已知残留**：JWT/IdentityServer4 体系仍在老包上运行（`ApiAuthorization.IdentityServer` 5.0.7、JwtBearer 已升 10.0.3 消除漏洞警告）；EF Core 主链仍为 5.0.7 —— 均属第二轮各批次范围。
 
+## 第二轮・批 1：数据层与微信 SDK（2026-10-17 执行完毕）
+
+**范围修正**：EF 主版本全仓必须一升俱升（否则 NU1605 降级冲突），故"EF 10"无法只做 Extensions.EntityFramework，本批实际完成全仓 EF 主链切换。
+
+1. **EF Core / Npgsql 全链 5.0.7 → 10.0.4**（Npgsql 10.0.3 —— 最新稳定版，其依赖 Relational ≥10.0.4）；
+2. **provider 清理**：`Leelite.Extensions.EntityFramework` 删除 EF Sqlite、EF SqlServer、Pomelo.MySql ×2，仅保留 Npgsql（一处改动，全仓生效）；
+3. `Microsoft.Extensions.*` 对齐 10.0.4（EF 10.0.4 的传递要求）；`Mono.TextTemplating` → 3.0.0、`System.Configuration.ConfigurationManager`/`System.CodeDom` → 9.0.4（AppHost 与 aliyun 通道的降级冲突）；
+4. **Senparc 系列**：MP 16.12.501.1 → 16.25.4、WxOpen → 3.28.3、Cache.Redis → 2.21.5、MP.MVC → 7.13.7；修复 2 处过时 API（`Config.RootDictionaryPath` → `RootDirectoryPath`）。
+
+**验证**：两 sln 全绿；`Framework.XUnitTest` 15/15 通过（EF 10 下无回归）；HybridFS 11/14 维持（3 个状态依赖型失败仍留批 2）。
+
 ### Spike 1：国内 SDK 兼容性 ✅（2026-10-17）
 
 | SDK | 结果 |

@@ -14,7 +14,7 @@
     <ProjectReference Include="..\..\..\Framework\Leelite.Framework\Leelite.Framework.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Mono.TextTemplating" Version="2.2.1" />
-    <PackageReference Include="System.CodeDom" Version="5.0.0" />
+    <PackageReference Include="Mono.TextTemplating" Version="3.0.0" />
+    <PackageReference Include="System.CodeDom" Version="9.0.4" />
   </ItemGroup>
 </Project>
