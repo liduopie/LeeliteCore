@@ -7,6 +7,8 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
+#nullable disable
+
 namespace Leelite.Modules.MessageCenter.Migrations.PostgreSQL
 {
     [DbContext(typeof(MessageContext))]
@@ -16,25 +18,27 @@ namespace Leelite.Modules.MessageCenter.Migrations.PostgreSQL
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("Relational:MaxIdentifierLength", 63)
-                .HasAnnotation("ProductVersion", "5.0.7")
-                .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
+                .HasAnnotation("ProductVersion", "10.0.4")
+                .HasAnnotation("Relational:MaxIdentifierLength", 63);
+
+            NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("Leelite.Modules.MessageCenter.Models.MessageAgg.Message", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
                     b.Property<DateTime>("CreateTime")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<IDictionary<string, string>>("Data")
                         .HasColumnType("json");
 
                     b.Property<DateTime>("DeleteTime")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<bool>("DeliveryState")
                         .HasColumnType("boolean");
@@ -44,7 +48,7 @@ namespace Leelite.Modules.MessageCenter.Migrations.PostgreSQL
                         .HasColumnType("character varying(512)");
 
                     b.Property<DateTime>("ExpirationTime")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
@@ -56,7 +60,7 @@ namespace Leelite.Modules.MessageCenter.Migrations.PostgreSQL
                         .HasColumnType("boolean");
 
                     b.Property<DateTime>("ReadTime")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<long>("SessionId")
                         .HasColumnType("bigint");
@@ -70,15 +74,16 @@ namespace Leelite.Modules.MessageCenter.Migrations.PostgreSQL
 
                     b.HasKey("Id");
 
-                    b.ToTable("Message");
+                    b.ToTable("Message", (string)null);
                 });
 
             modelBuilder.Entity("Leelite.Modules.MessageCenter.Models.MessageTopicAgg.MessageTopic", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Code")
                         .HasMaxLength(256)
@@ -97,15 +102,16 @@ namespace Leelite.Modules.MessageCenter.Migrations.PostgreSQL
 
                     b.HasKey("Id");
 
-                    b.ToTable("Message_Topic");
+                    b.ToTable("Message_Topic", (string)null);
                 });
 
             modelBuilder.Entity("Leelite.Modules.MessageCenter.Models.MessageTypeAgg.MessageType", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Code")
                         .HasMaxLength(256)
@@ -122,7 +128,7 @@ namespace Leelite.Modules.MessageCenter.Migrations.PostgreSQL
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
-                    b.Property<IList<string>>("PushPlatform")
+                    b.PrimitiveCollection<string>("PushPlatform")
                         .HasColumnType("json");
 
                     b.Property<int>("PushStrategy")
@@ -144,15 +150,16 @@ namespace Leelite.Modules.MessageCenter.Migrations.PostgreSQL
 
                     b.HasKey("Id");
 
-                    b.ToTable("Message_Type");
+                    b.ToTable("Message_Type", (string)null);
                 });
 
             modelBuilder.Entity("Leelite.Modules.MessageCenter.Models.PlatformAgg.PushPlatform", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Code")
                         .HasMaxLength(256)
@@ -181,21 +188,22 @@ namespace Leelite.Modules.MessageCenter.Migrations.PostgreSQL
 
                     b.HasKey("Id");
 
-                    b.ToTable("Message_Push_Platform");
+                    b.ToTable("Message_Push_Platform", (string)null);
                 });
 
             modelBuilder.Entity("Leelite.Modules.MessageCenter.Models.PushRecordAgg.PushRecord", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
                     b.Property<string>("Content")
                         .HasColumnType("text");
 
                     b.Property<DateTime>("ExpirationTime")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<long>("MessageId")
                         .HasColumnType("bigint");
@@ -224,21 +232,22 @@ namespace Leelite.Modules.MessageCenter.Migrations.PostgreSQL
 
                     b.HasKey("Id");
 
-                    b.ToTable("Message_Push_Record");
+                    b.ToTable("Message_Push_Record", (string)null);
                 });
 
             modelBuilder.Entity("Leelite.Modules.MessageCenter.Models.SessionAgg.Session", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
                     b.Property<DateTime>("CompleteTime")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("CreateTime")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<IDictionary<string, string>>("Data")
                         .HasColumnType("json");
@@ -248,7 +257,7 @@ namespace Leelite.Modules.MessageCenter.Migrations.PostgreSQL
                         .HasColumnType("character varying(512)");
 
                     b.Property<DateTime>("ExpirationTime")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("MessageTypeId")
                         .HasColumnType("integer");
@@ -266,7 +275,7 @@ namespace Leelite.Modules.MessageCenter.Migrations.PostgreSQL
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
-                    b.Property<IList<long>>("UserIds")
+                    b.PrimitiveCollection<string>("UserIds")
                         .HasColumnType("json");
 
                     b.Property<int>("UserNum")
@@ -274,15 +283,16 @@ namespace Leelite.Modules.MessageCenter.Migrations.PostgreSQL
 
                     b.HasKey("Id");
 
-                    b.ToTable("Message_Session");
+                    b.ToTable("Message_Session", (string)null);
                 });
 
             modelBuilder.Entity("Leelite.Modules.MessageCenter.Models.TemplateAgg.Template", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("ContentTemplate")
                         .HasMaxLength(512)
@@ -313,7 +323,7 @@ namespace Leelite.Modules.MessageCenter.Migrations.PostgreSQL
 
                     b.HasKey("Id");
 
-                    b.ToTable("Message_Template");
+                    b.ToTable("Message_Template", (string)null);
                 });
 #pragma warning restore 612, 618
         }

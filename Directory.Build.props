@@ -1,8 +1,13 @@
-<Project>
+﻿<Project>
   <!-- 解决方案级统一包管理：压制传递依赖带入的旧版 Newtonsoft.Json（存在已知漏洞） -->
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <!-- 压制 aliyun-net-sdk-core 传递的带漏洞版本 -->
     <PackageReference Include="Microsoft.Rest.ClientRuntime" Version="2.3.24" />
+    <!-- EF Core 工具全局可用（dotnet ef 设计时支持） -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.4">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
   </ItemGroup>
 </Project>

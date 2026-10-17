@@ -129,6 +129,42 @@
 
 **挂起项**：AppHost 启动冒烟仍需 PostgreSQL 环境；Admin 管理界面如未来需要 UI 再立项（管理 API 已就绪）。
 
+## 第二轮・批 7（AppHost 冒烟）：2026-10-17 执行完毕，全部通过
+
+在本地 Docker PostgreSQL（专用容器 leelite-pg，已停止保留数据）环境下完成 AppHost 全链路冒烟。
+
+### 冒烟结果
+
+| 验证点 | 结果 |
+|---|---|
+| net10 宿主启动 + 模块运行时加载 | ✅ 17 物理模块 + 3 编译引用模块（Identity/IdentityServer/STS）全部加载 |
+| 数据库初始化 | ✅ Hangfire 表（升级后正常安装）、Message 系列表、OpenIddict 四表 |
+| OpenIddict discovery | ✅ `/.well-known/openid-configuration` 200（issuer/grants 正确） |
+| 配置驱动播种 | ✅ `IdentityServer:Clients` → ClientApp 注册入库 |
+| token 端点 | ✅ 协议级正确响应（invalid_request 要求 secret） |
+| authorize 端点 | ✅ **302 挑战到登录页**（授权码 + PKCE 完整链路入口） |
+| 前端取参 | ✅ `/_configuration/ClientApp` 返回连接参数 |
+| Framework.XUnitTest | ✅ 15/15 |
+
+### 冒烟暴露并修复的问题（10 项，全部有提交价值）
+
+1. **AutoMapper 14.0.1 已从 NuGet unlist**，浮动版本漂移到 15.0.0（商业版）—— 改为精确锁定 `[13.0.1]`（免费线最后无公告版本）；
+2. 免费包版本漂移收敛（FluentValidation 11.4.0 / FusionCache 2.4.0 / Senparc.MVC 7.14.1），NU1603 清零；
+3. **模块共享依赖机制确认**：物理模块的 NuGet 依赖由宿主提供（PreferSharedTypes），AppHost 补 IdHelper；
+4. **appsettings 遗留 MySQL 配置**：`ProviderType: MySql` → Npgsql，Default 连接串（内网 MySQL）→ 本地 PG；
+5. **Hangfire.PostgreSql 1.8.5.3 → 1.20.10**（1.8 对 PG16 的 sequence MAXVALUE bug）；
+6. **Npgsql 6+ timestamptz 破坏性变更**：宿主启用 `Npgsql.EnableLegacyTimestampBehavior` 兼容开关（保持存量库行为；后续可立项改造 schema 为 timestamptz）；
+7. **模块惰性加载发现**：编译引用的模块程序集必须显式触发加载（`typeof(Module).Assembly`），否则模块扫描漏掉 —— Program.cs 加载 Identity/IdentityServer/STS 三个；
+8. **认证模块改编译引用**：STS 与 Identity 需与宿主同 ALC（否则 User 类型身份分裂，DI 无法匹配），物理模块目录同步移出 Identity；
+9. **AddApiAuthorization 的隐式服务补齐**：原封装隐式提供完整 Identity（UserManager/SignInManager/cookie）—— STS 重写补 `AddIdentity<User, Role>`；
+10. OpenIddict 7 播种细节：scope 需服务端 `RegisterScopes` + client 双边权限；授权码流需独立的 `rsptype:code` 响应类型权限；MessageCenter 补 AlignEf10 迁移（EF10 注解对齐 + PendingModelChangesWarning 压制）。
+
+**已知小项（记录不阻塞）**：cookie 登录路径为默认 `/Account/Login`（原为 `/Identity/Account/Login`，可在 AddIdentity 的 Cookie 选项配置）；macOS 的 AirPlay 服务占用 5000 端口（冒烟改用 5100，部署时注意端口规划）。
+
+### 迁移总结（批 0–7 完成）
+
+后端从 .NET 5 到 net10.0 的迁移**编译、测试、运行时冒烟三层全部完成**：83 个项目全部 net10.0；EF Core 10 / OpenIddict 7.7.2 / MediatR 12.4.1 / AutoMapper 13.0.1（免费线）/ FluentValidation 11.4 / Hangfire 1.8；数据库仅 Npgsql（+InMemory 测试）；漏洞与版本约束警告双零。剩余非阻塞事项：HybridFS 3 个状态依赖型测试处置、前端 Angular 升级（冻结中）、timestamptz schema 改造（可立项）。
+
 ### Spike 1：国内 SDK 兼容性 ✅（2026-10-17）
 
 | SDK | 结果 |
