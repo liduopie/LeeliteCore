@@ -5,10 +5,16 @@
     <!-- 压制 aliyun-net-sdk-core 传递的带漏洞版本 -->
     <PackageReference Include="Microsoft.Rest.ClientRuntime" Version="2.3.24" />
     <!-- EF Core 工具全局可用（dotnet ef 设计时支持） -->
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.4">
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.13">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <!-- 传递依赖漏洞修复的版本钉扎（按各 GHSA 公告修复线的最新补丁） -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+    <PackageReference Include="System.Security.Cryptography.Xml" Version="10.0.13" />
+    <PackageReference Include="Microsoft.AspNetCore.DataProtection" Version="10.0.13" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.14" />
+    <PackageReference Include="KubernetesClient" Version="18.0.13" />
   </ItemGroup>
 
 </Project>
