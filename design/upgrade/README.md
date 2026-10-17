@@ -1,0 +1,155 @@
+# .NET 5 → .NET 10 升级迁移方案与顺序清单
+
+> 依据：全仓库 87 个 csproj 的 ProjectReference 解析（140 条边，无环，12 个拓扑层级）。
+> 关键事实：AppHost 编译期仅依赖 Leelite.AspNetCore 与 Leelite.Extensions.EntityFramework，
+> 其余模块由模块化引擎在**运行时加载** —— 编译通过 ≠ 模块可运行，每个批次完成后必须做 AppHost 启动冒烟。
+
+## 已敲定的决策（2026-10 讨论定稿）
+
+| # | 决策项 | 结论 |
+|---|---|---|
+| 1 | 目标框架 | **net10.0**（LTS，支持至 2028-11），直接跳跃，不逐版本走 |
+| 2 | 认证方案 | **OpenIddict** 替代 IdentityServer4；管理 UI 自建（Skoruba 不适用）；ThirdParty 中的 Duende.Admin 副本仅作参考 |
+| 3 | AutoMapper | **方向 C：完整 ABP 模式 + 内化**。迁移期锁 14.x（最后免费版，目标框架 net8.0，可被 net10 引用）；定义 Leelite 自己的 `IObjectMapper` 门面接口 + AutoMapper provider 适配；长期视安全公告情况 vendor 源码自维护 |
+| 4 | MediatR | **内化重写**（不 fork）。Leelite 仅用 Send/Publish（`CommandBus`/`DomainEventBus` 门面之后），自建 ~500 行 dispatcher；横切关注点保持 **AspectInjector 切面**承载（ValidationAspect/UnitOfWorkAspect/CacheAspect 已存在），总线只做分发，不引入 MediatR 管道 |
+| 5 | 数据库 | **只保留 Npgsql**。删除 Pomelo.MySql、EF.SqlServer、EF.Sqlite 三个 provider（均在 `Leelite.Extensions.EntityFramework` 一处）+ 删除 `Leelite.Modules.MessageCenter.MySql` 模块 |
+| 6 | HybridFS.Sqlite | **保留**（文件索引存储，与业务库选型无关） |
+| 7 | 消息通道 | **MessageCenter.Weixin / UniPush / SMS.Ali 保留**（依赖批 0 的 SDK 兼容性 spike 结论） |
+| 8 | 前端 | 暂不升级；仅保证 net10 后端与 Angular 8 开发代理流可对接 |
+| 9 | UoW 演进 | 保持显式 `UnitOfWorkAttribute` + 切面；嵌套语义两档（默认加入外层 / RequiresNew）；单 DbContext 事务；领域事件发布挂 UoW 完成后（未来 Outbox 挂点）；审计属性放 EF 侧 SaveChanges 拦截 |
+
+## 批 0：前置基线（不写业务代码）
+
+1. `git init` + 首次提交（当前目录无版本控制，这是最大风险）。
+2. 记录基线：两个解决方案 `dotnet build` 输出；`Leelite.Commons.XUnitTest` / `Leelite.Framework.XUnitTest` / `HybridFS.XUnitTest` 测试结果。
+3. **三个 spike 消除不确定性**（每个半天内）：
+   - **SDK 兼容性试编译**：空 net10 项目分别引用 Senparc.Weixin / Getui / aliyun-net-sdk 最新版，确认可编译可运行。不兼容则锁旧版（netstandard 目标通常仍可跑），该通道延后单独处理。
+   - **模块化引擎冒烟**：升一个最小宿主 + 2 个模块到 net10，验证运行时加载 / AssemblyLoadContext / Razor RuntimeCompilation（5.0→10 有破坏性变更）。这是全项目最独特、无现成迁移指南的部分。
+   - **OpenIddict 最小桥接**：最小宿主 + 授权码/密码流 + 桥接现有 ASP.NET Identity 用户表 + 管理两个 client。产出结论决定批 3/6/7 的 IdentityServer 系列重写估时。
+
+## 迁移批次总览
+
+| 批次 | 内容 | 项目数 |
+|---|---|---|
+| 批 1 | 叶子层：Commons.* / Extensions.* / HybridFS / 独立小模块 | 20 |
+| 批 2 | 聚合核心：Leelite.Commons → Leelite.Core | 4 |
+| 批 3 | Framework.Data / Domain + IdentityServer 模块基座 | 6 |
+| 批 4 | Framework.EF / Service / Models / 聚合 | 5 |
+| 批 5 | 业务模块基座（依赖 Framework 的模块）+ Leelite.AspNetCore | 14 |
+| 批 6 | Web 集成层：Framework.WebApi / AppHost / 各集成模块 | 21 |
+| 批 7 | *.Api / *.UI 出口层 + ConsoleHost + Experts.Api | 11 |
+| 批 8 | 最顶层聚合（Home.UI / FileStorage.UI / MessageCenter.Api） | 3 |
+
+## 批 1：叶子层（拓扑第 0 层，20 个项目，可并行）
+
+| 项目 | TFM 变化 |
+|---|---|
+| Leelite.Commons.Convention / Helpers / Host / Lifetime | netstandard2.1 → net10.0 |
+| Leelite.Extensions.DependencyInjection / EntityFramework | netstandard2.1 → net10.0；**Extensions.EntityFramework 删除 MySql/SqlServer/Sqlite 三个 provider 包** |
+| HybridFS.Core / FileTracker | netstandard2.1 → net10.0 |
+| Leelite.Modules.Custom / Logging / MultiTenant / Options / Session / Weixin | netstandard2.1 → net10.0 |
+| Leelite.Plugins.Caching / Logging、Leelite.Samples.PluginSample | netstandard2.1 → net10.0 |
+| Leelite.Modules.FileStorage.Admin / Home / Identity.Admin（无项目依赖的独立模块） | net5.0 → net10.0 |
+
+包动作：`Microsoft.Extensions.*` 5.0 → 10.x；EF Core 5.0.7 → 10.x；Senparc.Weixin 按批 0 spike 结论升级。
+
+## 批 2：聚合核心（拓扑第 1–2 层）
+
+| 项目 | 依赖 | 关注点 |
+|---|---|---|
+| HybridFS.FileProvider / HybridFS.Sqlite（**保留**） | HybridFS.Core | — |
+| Leelite.Commons | 四个 Commons 子项 | — |
+| **Leelite.Core** | Commons + 两个 Extensions | `Microsoft.AspNetCore.SignalR 1.1.0` 老包删除改 FrameworkReference；FusionCache、Hangfire.Core、IdHelper 升级；**AutoMapper 10.1.1 → 14.x**（静态 API 移除、DI 扩展并入主包，改动集中在 `MapperConfigurationContext` 装配处） |
+
+验证：跑通 `Leelite.Commons.XUnitTest`、`HybridFS.XUnitTest`（两测试项目随批迁移）。
+
+## 批 3：Framework 数据层 + IdentityServer 基座（拓扑第 3–4 层）
+
+| 项目 | 依赖 | 关注点 |
+|---|---|---|
+| Leelite.Framework.Data | Leelite.Core | EF Core 10 / Npgsql 10 破坏性变更起点 |
+| Leelite.Framework.Domain | Commons + Framework.Data | — |
+| Leelite.Modules.HealthChecks | Leelite.Core | HealthChecks 5.0.1 → 9.x |
+| **Leelite.Modules.IdentityServer** | Core + Extensions.EF | **OpenIddict 迁移落地**（按批 0 spike 方案） |
+| Leelite.Modules.MessageCenter.SMS / UserPhone | Core / SMS | — |
+
+## 批 4：Framework 中上层（拓扑第 5–7 层）
+
+| 项目 | 依赖 | 关注点 |
+|---|---|---|
+| Leelite.Framework.EntityFramework | Framework.Domain | EF Core 迁移引擎（Tools / Design）版本对齐；**UoW 简化改造挂点**（见 UoW 决策 #9） |
+| Leelite.Framework.Service | Commons + Domain | — |
+| Leelite.Framework.Models | EF + Service | — |
+| Leelite.Framework | 上述全部 | 聚合包 |
+
+验证：跑通 `Leelite.Framework.XUnitTest`（随批迁移）。
+
+## 批 5：业务模块基座 + AspNetCore（拓扑第 8 层，14 个）
+
+| 项目 | 关注点 |
+|---|---|
+| **Leelite.AspNetCore** | 插件系统核心：McMaster.NETCore.Plugins 1.4 → 1.7+；Hangfire.AspNetCore 1.7 → 1.8 |
+| Leelite.Apps.Experts | Apps 层基座（netstandard2.1） |
+| Leelite.Modules.Admin / Application / Area / AuditTrail / Authorization / DataDictionary / Dev / Identity / MessageCenter / Organization / Settings | 常规迁移：EF Core 10、FluentValidation 10 → 12 |
+
+## 批 6：Web 集成层 + AppHost（拓扑第 9 层，21 个）
+
+| 项目 | 关注点 |
+|---|---|
+| **AppHost** | 宿主本身；SpaServices.Extensions 用法变化（保证 Angular 8 开发代理流可用）；升级后首次全量启动冒烟 |
+| Leelite.Framework.WebApi | Swashbuckle 6.1.4 → 9.x（大版本变更） |
+| Leelite.Modules.Swagger / MiniProfiler / StaticFiles / Setting / UI.Shared / DevOps / Hangfire / Dev.UI | 各集成包对齐 |
+| Leelite.Modules.IdentityServer.STS / IdentityServer.Admin | OpenIddict 迁移主体（依赖批 0 spike 结论） |
+| Leelite.Modules.FileStorage / HealthChecks.UI / Identity.SignIn | — |
+| Leelite.Modules.MessageCenter.{MySql → **删除**；PostgreSQL、SignalR、SMS.Ali、UniPush、Weixin} | 保留的三个国内通道按批 0 SDK spike 结论处理 |
+
+**从本批起每完成一组模块都运行 AppHost 冒烟**（模块为运行时加载）。
+
+## 批 7：出口层（拓扑第 10 层，11 个）
+
+| 项目 | 关注点 |
+|---|---|
+| Leelite.Apps.Experts.Api | **netcoreapp3.1**（全仓库最老 TFM）→ net10.0 |
+| Leelite.ConsoleHost | 消息中心宿主 |
+| Leelite.Modules.Identity.Api / Settings.Api / FileStorage.Api | 常规 |
+| Leelite.Modules.Identity.UI / IdentityServer.Admin.Api / Admin.UI | IdentityServer.Admin.UI 视 OpenIddict spike 结论可裁剪或重写 |
+| Leelite.Modules.MessageCenter.UserClientId / UserOpenID | UniPush / Weixin 通道（保留） |
+| Leelite.Samples.ModuleSample | 样例，验证模块开发范式仍成立 |
+
+## 批 8：最顶层聚合（拓扑第 11 层，3 个）
+
+Leelite.Modules.FileStorage.UI / Home.UI / MessageCenter.Api。
+全量回归：登录 / OpenIddict 授权流、Swagger、Hangfire 面板、消息中心收发。
+
+## 方向 C 实施要点（迁移完成后进行，不混入迁移批次）
+
+1. **对象映射门面（ABP 模式）**：定义 Leelite `IObjectMapper` 接口（业务代码面向它），AutoMapper 14.x 作为默认 provider 适配器；各模块 Profile 经 `MapperConfigurationContext` 收集的机制不变。长期：若 14.x 出现真实 CVE 断供，vendor 源码自维护或切 Mapster provider。
+2. **MediatR 内化重写**：重写 `CommandBus` / `DomainEventBus` 内核（字典路由 + 多播分发，~500 行），保持 `ICommandBus` / `IDomainEventBus` 接口不变；补全 `DomainEventBus.Subscribe` 空实现（本地事件语义）；横切关注点继续走 AspectInjector 切面，不建命令管道。
+3. **事件体系演进**（参考 ABP 分层）：本地事件 → UoW 完成后发布 → Outbox 模式 → MessageCenter 承接分布式投递。
+4. **测试纪律**：每内化一个组件，先补该层测试再动刀。
+
+## 剩余不确定性清单（均有验证时机与退路）
+
+| 风险点 | 验证时机 | 退路 |
+|---|---|---|
+| 运行时模块化引擎 / AssemblyLoadContext / Razor RuntimeCompilation 在 net10 的行为 | 批 0 spike | 视图改预编译；加载临时回退静态引用 |
+| Senparc / Getui / aliyun SDK 的 net10 兼容性 | 批 0 spike | 锁旧版（netstandard 目标通常可跑）；通道延后单独处理 |
+| OpenIddict 重写工作量（IdentityServer 系列 5 模块） | 批 0 spike | Admin.UI 可裁剪；Admin.Api 按需最小化 |
+| EF Core 5→10 查询行为漂移（测试覆盖低） | 批 3–4 快照测试 | 差异点显式写法逐个修正 |
+| SpaServices 与 Angular 8 代理流 | 批 6 冒烟 | 手工代理绕开 |
+| 存量身份数据（client/scope 配置）迁移 | 批 0 spike 确认 | 无生产库则重建配置；有则一次性脚本 |
+
+## 线 A：Angular 前端（本阶段冻结）
+
+暂不升级；仅保证开发代理流在 net10 后端下可用。未来启动时：oidc-client → oidc-client-ts，Angular 逐版本或重写另行立项。
+
+## 线 B：ThirdParty（不在任何 sln 中，不阻塞主线）
+
+AuditLogging、Duende.IdentityServer.Admin 副本仅作参考；OpenIddict 方案确定后 Duende 副本可归档。
+
+## 每批通用验证清单
+
+1. `dotnet build LeeliteCore/LeeliteCore.sln` 与 `dotnet build LeeliteCore.Apps/LeeliteCore.Apps.sln` 全绿。
+2. 本批涉及/新解锁的测试项目全部执行。
+3. 批 6 起：AppHost `dotnet run` 启动冒烟，确认模块加载日志无失败。
+4. git 提交（一批一提交或一批一分支），保持可回滚。
