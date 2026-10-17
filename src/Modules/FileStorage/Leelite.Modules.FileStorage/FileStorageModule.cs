@@ -7,7 +7,7 @@ using Leelite.Modules.FileStorage.CommandHandlers;
 using Leelite.Modules.FileStorage.Contexts;
 using Leelite.Modules.FileStorage.Models.FileItemAgg;
 using Leelite.Modules.FileStorage.Dtos.FileItemDtos;
-using MediatR;
+using Leelite.Core.Messaging;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;

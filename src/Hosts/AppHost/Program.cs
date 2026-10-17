@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 
 using Leelite.Commons.Host;
 
@@ -18,6 +18,7 @@ namespace AppHost
             // 强制加载编译引用的模块程序集（.NET 惰性加载下未被调用的程序集
             // 不会出现在 Default AssemblyLoadContext，模块扫描会漏掉它们）
             _ = typeof(Leelite.Modules.Identity.IdentityModule).Assembly;
+            _ = typeof(Leelite.Modules.Identity.UI.IdentityUIModule).Assembly;
             _ = typeof(Leelite.Modules.IdentityServer.IdentityServerModule).Assembly;
             _ = typeof(Leelite.Modules.IdentityServer.STS.IdentityServerSTSModule).Assembly;
 

@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\Core\Leelite.AspNetCore\Leelite.AspNetCore.csproj" />
+    <ProjectReference Include="..\..\Identity\Leelite.Modules.Identity.UI\Leelite.Modules.Identity.UI.csproj" />
     <ProjectReference Include="..\..\Identity\Leelite.Modules.Identity\Leelite.Modules.Identity.csproj" />
     <ProjectReference Include="..\Leelite.Modules.IdentityServer\Leelite.Modules.IdentityServer.csproj" />
   </ItemGroup>

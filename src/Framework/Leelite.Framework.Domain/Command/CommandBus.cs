@@ -1,21 +1,22 @@
-﻿using System.Threading;
+using System.Threading;
 using System.Threading.Tasks;
-using MediatR;
+
+using Leelite.Core.Messaging;
 
 namespace Leelite.Framework.Domain.Command
 {
     public class CommandBus : ICommandBus
     {
-        private readonly IMediator _mediator;
+        private readonly IMessageDispatcher _dispatcher;
 
-        public CommandBus(IMediator mediator)
+        public CommandBus(IMessageDispatcher dispatcher)
         {
-            _mediator = mediator;
+            _dispatcher = dispatcher;
         }
 
         public Task<TResult> SendAsync<TResult>(ICommand<TResult> command, CancellationToken cancellationToken = default)
         {
-            return _mediator.Send(command, cancellationToken);
+            return _dispatcher.Send(command, cancellationToken);
         }
     }
 }

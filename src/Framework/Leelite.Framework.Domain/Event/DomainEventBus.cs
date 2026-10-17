@@ -1,21 +1,22 @@
-﻿using System.Threading;
+using System.Threading;
 using System.Threading.Tasks;
-using MediatR;
+
+using Leelite.Core.Messaging;
 
 namespace Leelite.Framework.Domain.Event
 {
     public class DomainEventBus : IDomainEventBus
     {
-        private readonly IMediator _mediator;
+        private readonly IMessageDispatcher _dispatcher;
 
-        public DomainEventBus(IMediator mediator)
+        public DomainEventBus(IMessageDispatcher dispatcher)
         {
-            _mediator = mediator;
+            _dispatcher = dispatcher;
         }
 
         public async Task PublishAsync<TEvent>(TEvent @event, CancellationToken cancellationToken = default) where TEvent : IDomainEvent
         {
-            await _mediator.Publish(@event);
+            await _dispatcher.Publish(@event, cancellationToken);
         }
 
         public void Subscribe<TEvent>(TEvent @event, IDomainEventHandler<IDomainEvent> handler) where TEvent : IDomainEvent

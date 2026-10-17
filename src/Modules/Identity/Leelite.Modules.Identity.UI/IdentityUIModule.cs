@@ -56,10 +56,17 @@ namespace Leelite.Modules.Identity.UI
 
         public override void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
+            // 模块信息仅物理部署模块存在；编译接入宿主时无独立目录，跳过模块级静态资源挂载
+            var moduleInfo = this.GetModuleInfo(app.ApplicationServices);
+
+            if (moduleInfo is null)
+            {
+                return;
+            }
 
             app.UseStaticFiles(new StaticFileOptions
             {
-                FileProvider = new PhysicalFileProvider(Path.Combine(this.GetModuleInfo(app.ApplicationServices).DirectoryPath, "wwwroot")),
+                FileProvider = new PhysicalFileProvider(Path.Combine(moduleInfo.DirectoryPath, "wwwroot")),
                 RequestPath = "/identity"
             });
         }

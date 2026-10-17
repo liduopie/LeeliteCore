@@ -17,15 +17,21 @@ using static OpenIddict.Abstractions.OpenIddictConstants;
 namespace Leelite.Modules.IdentityServer.STS
 {
     [Leelite.Core.Module.Dependency.DependsOn(typeof(IdentityServerModule))]
+    [Leelite.Core.Module.Dependency.DependsOn(typeof(Leelite.Modules.Identity.UI.IdentityUIModule))]
     public class IdentityServerSTSModule : MvcModuleBase
     {
         public override void ConfigureServices(HostContext context)
         {
             var services = context.ServiceDescriptors;
 
-            // 原 AddApiAuthorization 隐式提供的完整 Identity 服务（UserManager / SignInManager / cookie 认证），
-            // IUserStore/IRoleStore 由 Identity 模块注册
-            services.AddIdentity<Leelite.Modules.Identity.Models.UserAgg.User, Leelite.Modules.Identity.Models.RoleAgg.Role>();
+            // Identity 完整服务（UserManager / SignInManager / cookie 认证 / 外部登录）由 Identity.UI 模块注册
+
+            // 登录/登出路径对齐 Identity.UI 模块的 Razor Pages 区域路由
+            services.ConfigureApplicationCookie(options =>
+            {
+                options.LoginPath = "/Identity/Account/Login";
+                options.LogoutPath = "/Identity/Account/Logout";
+            });
 
             services.AddOpenIddict()
                 .AddCore(options => options.UseEntityFrameworkCore().UseDbContext<Contexts.OpenIddictDbContext>())

@@ -165,6 +165,24 @@
 
 后端从 .NET 5 到 net10.0 的迁移**编译、测试、运行时冒烟三层全部完成**：83 个项目全部 net10.0；EF Core 10 / OpenIddict 7.7.2 / MediatR 12.4.1 / AutoMapper 13.0.1（免费线）/ FluentValidation 11.4 / Hangfire 1.8；数据库仅 Npgsql（+InMemory 测试）；漏洞与版本约束警告双零。剩余非阻塞事项：HybridFS 3 个状态依赖型测试处置、前端 Angular 升级（冻结中）、timestamptz schema 改造（可立项）。
 
+## 方向 C 内化・第一批：MediatR 移除（2026-10-17 执行完毕）
+
+按方向 C 路线（门面接口不动、内核自研），完成 MediatR 的整体移除：
+
+1. **自研消息内核** `Leelite.Core/Messaging/`：`IRequest<T>` / `IRequestHandler<,>` / `INotification` / `INotificationHandler<>`（接口形状与 MediatR 一致，业务代码仅换 using）+ `MessageDispatcher`（单播路由/多播遍历，类型缓存避免热反射）+ `MessageConvention`（程序集扫描注册处理器）。
+2. **门面无缝切换**：`CommandBus` / `DomainEventBus` 内核由 `IMediator` 换 `IMessageDispatcher`，`ICommandBus` / `IDomainEventBus` 接口不变；全仓 8 个文件的 `using MediatR` 交换为 `using Leelite.Core.Messaging`。
+3. **MediatR 12.4.1 包从两个 csproj 移除**，`MediatRConvention` 删除（由 `MessageConvention` 取代并挂入 FrameworkModule）。
+4. **新增行为测试**：`MessageDispatcherUnitTest`（单播路由 / 多播广播 / 未注册处理器异常），Framework.XUnitTest 15 → **18/18**。
+
+## 内化过程中的框架补强（2026-10-17）
+
+1. **宿主级数据库迁移服务** `DatabaseInitializeHostedService`（Leelite.AspNetCore）：启动期扫描全部已注册 DbContext 依次应用迁移（单模块失败不阻塞宿主），取代各模块各自为政的 UpdateDatabase —— 新环境一键初始化能力补齐。
+2. **EF10 PendingModelChangesWarning 全局压制**（AddDbContext 扩展），各模块后续逐步补 Align 迁移。
+3. **认证链整体编译接入**：Identity.UI 与 Identity 一样改编译引用（OutputPath 物理部署配置移除），`GetModuleInfo` 判空降级（编译模块无目录）；STS 依赖声明补 IdentityUIModule；cookie 登录路径对齐 `/Identity/Account/Login`。
+4. **运行时全链路验证**：登录页 200（Razor 渲染 + 框架查询栈 + UoW 切面运行）、authorize 302、discovery 200、四个模块自动迁移完成。
+
+**已知边界（记录）**：物理部署模块的迁移程序集在宿主侧无法解析（FileStorageContext 的 MigrateAsync 反射加载失败）—— 物理模块的数据库初始化仍需模块自处理或后续演进宿主模块加载顺序。
+
 ### Spike 1：国内 SDK 兼容性 ✅（2026-10-17）
 
 | SDK | 结果 |

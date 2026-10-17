@@ -14,6 +14,9 @@ namespace Microsoft.Extensions.DependencyInjection
 
             services.AddLeeliteCore();
 
+            // 启动期对全部已注册 DbContext 应用迁移（新环境一键初始化）
+            services.AddHostedService<DatabaseInitializeHostedService>();
+
             // In production, the Angular files will be served from this directory
             services.AddSpaStaticFiles(configuration =>
             {

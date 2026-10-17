@@ -1,8 +1,6 @@
-﻿using Leelite.Core.Cache;
+using Leelite.Core.Cache;
 using Leelite.Core.Mapper;
-
-using MediatR;
-using MediatR.Registration;
+using Leelite.Core.Messaging;
 
 using Microsoft.Extensions.DependencyInjection;
 
@@ -19,11 +17,8 @@ namespace Leelite.Core
 
             services.AddSignalR();
 
-            var serviceConfig = new MediatRServiceConfiguration();
-
-            serviceConfig.Lifetime = ServiceLifetime.Scoped;
-
-            ServiceRegistrar.AddRequiredServices(services, serviceConfig);
+            // 进程内消息分发器（自研内核，取代 MediatR）
+            services.AddScoped<IMessageDispatcher, MessageDispatcher>();
         }
     }
 }

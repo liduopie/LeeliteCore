@@ -6,7 +6,7 @@ using Leelite.Commons.Convention;
 using Leelite.Commons.Host;
 using Leelite.Framework.Service;
 using Leelite.Framework.Service.Commands;
-using MediatR;
+using Leelite.Core.Messaging;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Leelite.Framework.Conventions

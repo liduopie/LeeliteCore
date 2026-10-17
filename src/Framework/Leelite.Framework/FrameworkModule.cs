@@ -15,7 +15,7 @@ namespace Leelite.Framework
             ConventionManager.AddRegistrar(new AutoMapperConvention());
             ConventionManager.AddRegistrar(new LifetimeConvention());
             ConventionManager.AddRegistrar(new ValidationConvention());
-            ConventionManager.AddRegistrar(new MediatRConvention());
+            ConventionManager.AddRegistrar(new Leelite.Core.Messaging.MessageConvention());
             ConventionManager.AddRegistrar(new CommandsConvention());
         }
 

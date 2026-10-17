@@ -1,4 +1,4 @@
-﻿using MediatR;
+﻿using Leelite.Core.Messaging;
 
 namespace Leelite.Framework.Domain.Command
 {

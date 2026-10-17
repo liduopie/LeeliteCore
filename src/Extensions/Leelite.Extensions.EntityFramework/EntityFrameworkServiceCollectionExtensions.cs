@@ -58,6 +58,10 @@ namespace Microsoft.Extensions.DependencyInjection
                 }
 
                 optionsAction?.Invoke(serviceProvider, builder);
+
+                // EF Core 10 对"模型与最后迁移存在差异"升级为错误，迁移期全局压制
+                // （各模块需逐步补齐 Align 迁移消除差异）
+                builder.ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
             }
 
             services.AddDbContext<TContext>(action);
