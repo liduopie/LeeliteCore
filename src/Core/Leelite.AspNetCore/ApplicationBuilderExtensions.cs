@@ -27,6 +27,7 @@ namespace Microsoft.AspNetCore.Builder
 
             // wwwroot 静态资源（global_assets/layout-assets 由发布编排从
             // LeeliteCore.StaticFiles 拷入；admin SPA 产物发布至 wwwroot/admin）
+            app.UseDefaultFiles();
             app.UseStaticFiles();
 
             app.UseRouting();
@@ -40,6 +41,9 @@ namespace Microsoft.AspNetCore.Builder
             {
                 endpoints.MapControllers();
                 endpoints.MapRazorPages();
+
+                // admin SPA（history 路由）：非文件的 /admin/* 请求回退到入口页
+                endpoints.MapFallbackToFile("/admin/{**path}", "admin/index.html");
             });
 
             app.UseModularMvc(env);

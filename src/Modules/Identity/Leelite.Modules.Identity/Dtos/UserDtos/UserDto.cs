@@ -1,4 +1,5 @@
 using System;
+using System.Text.Json.Serialization;
 using Leelite.Framework.Service.Dtos;
 using Leelite.Modules.Identity.Models.UserAgg;
 
@@ -20,27 +21,17 @@ namespace Leelite.Modules.Identity.Dtos.UserDtos
 
         public string ProfilePicture { get; set; }
 
-        public string SecurityStamp { get; set; }
+        public UserAccount Account { get; set; }
 
-        public string ConcurrencyStamp { get; set; }
+        public UserPhone Phone { get; set; }
+
+        public UserEmail EmailAddress { get; set; }
 
         public bool TwoFactorEnabled { get; set; }
 
         public int AccessFailedCount { get; set; }
 
         public UserLock Lock { get; set; }
-
-        public UserAccount Account { get; set; }
-
-        public UserPassword Password { get; set; }
-
-        public UserPhone Phone { get; set; }
-
-        public UserEmail EmailAddress { get; set; }
-
-        public UserIDCard IDCard { get; set; }
-
-        public UserFacial FacialInfo { get; set; }
 
         public long CreatorId { get; set; }
 
@@ -57,6 +48,5 @@ namespace Leelite.Modules.Identity.Dtos.UserDtos
         public bool IsEnabled { get; set; }
 
         public bool IsDeleted { get; set; }
-
     }
 }

@@ -104,7 +104,7 @@ namespace Leelite.Framework.Service
         {
             var query = new PagingQuery<TEntity, TQueryParameter>(parameter);
 
-            return MapTo<PageList<TDto>>(Repository.FindPageList(query));
+            return ToDtoPageList(Repository.FindPageList(query));
         }
 
         /// <inheritdoc/>
@@ -120,7 +120,29 @@ namespace Leelite.Framework.Service
         {
             var query = new PagingQuery<TEntity, TQueryParameter>(parameter);
 
-            return MapTo<PageList<TDto>>(await Repository.FindPageListAsync(query));
+            return ToDtoPageList(await Repository.FindPageListAsync(query));
+        }
+
+        /// <summary>
+        /// PageList 显式映射：分页元数据透传、Data 逐项映射。
+        /// 不走 AutoMapper 开放泛型映射（PageList&lt;&gt; 成员映射不可靠）；
+        /// PageCount 向上取整（构造器整除会丢尾页）。
+        /// </summary>
+        private PageList<TDto> ToDtoPageList(PageList<TEntity> source)
+        {
+            if (source == null)
+            {
+                return null;
+            }
+
+            return new PageList<TDto>(
+                MapTo<IList<TDto>>(source.Data),
+                new PageParam { Page = source.Page, PageSize = source.PageSize },
+                source.SortItems,
+                source.TotalCount)
+            {
+                PageCount = source.PageSize > 0 ? (source.TotalCount + source.PageSize - 1) / source.PageSize : 0,
+            };
         }
     }
 }
