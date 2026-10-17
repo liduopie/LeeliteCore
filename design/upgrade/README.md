@@ -18,14 +18,67 @@
 | 8 | 前端 | 暂不升级；仅保证 net10 后端与 Angular 8 开发代理流可对接 |
 | 9 | UoW 演进 | 保持显式 `UnitOfWorkAttribute` + 切面；嵌套语义两档（默认加入外层 / RequiresNew）；单 DbContext 事务；领域事件发布挂 UoW 完成后（未来 Outbox 挂点）；审计属性放 EF 侧 SaveChanges 拦截 |
 
-## 批 0：前置基线（不写业务代码）
+## 批 0：前置基线（已于 2026-10-17 执行完毕）
 
-1. `git init` + 首次提交（当前目录无版本控制，这是最大风险）。
-2. 记录基线：两个解决方案 `dotnet build` 输出；`Leelite.Commons.XUnitTest` / `Leelite.Framework.XUnitTest` / `HybridFS.XUnitTest` 测试结果。
-3. **三个 spike 消除不确定性**（每个半天内）：
-   - **SDK 兼容性试编译**：空 net10 项目分别引用 Senparc.Weixin / Getui / aliyun-net-sdk 最新版，确认可编译可运行。不兼容则锁旧版（netstandard 目标通常仍可跑），该通道延后单独处理。
-   - **模块化引擎冒烟**：升一个最小宿主 + 2 个模块到 net10，验证运行时加载 / AssemblyLoadContext / Razor RuntimeCompilation（5.0→10 有破坏性变更）。这是全项目最独特、无现成迁移指南的部分。
-   - **OpenIddict 最小桥接**：最小宿主 + 授权码/密码流 + 桥接现有 ASP.NET Identity 用户表 + 管理两个 client。产出结论决定批 3/6/7 的 IdentityServer 系列重写估时。
+### 版本控制结构（实际发现：五个嵌套仓库）
+
+仓库根目录下五个子目录各自是**独立 git 仓库**（LeeliteCore 有 GitHub 远端 `liduopie/LeeliteCore`）。为保留全部历史采用**伞仓库结构**：
+
+- 根仓库（伞）：管理 `AGENTS.md`、`.gitignore`，并以 gitlink 记录五个子仓库的快照指针；每批迁移完成后需提交一次指针更新。
+- 迁移改动落在各自子仓库内提交：**LeeliteCore**（主体 85 项目 + design 文档）、**LeeliteCore.Apps**（Apps 层）、其余三个本阶段不动。
+- 五个子仓库均已打标签 `pre-net10-upgrade`（回滚锚点）。LeeliteCore 方案文档提交于 `f742211`。
+
+### 基线记录（.NET 10.0.103 SDK，无 .NET 5 运行时）
+
+- 主解决方案 `LeeliteCore.sln`：**84/85 项目编译通过**，唯一失败为 `Leelite.Modules.Identity.UI`（Razor 编译器 `rzc generate` 崩溃，批 6 处理点）。
+- Apps 解决方案：原 `LeeliteCore.Apps.sln` 含 **60 个失效项目引用**（停更期间 LeeliteCore 目录重组，主 sln 已更新而 Apps sln 未同步），批 0 已移除 59 条修复；修复后 **81/82 通过**，唯一失败为 `Leelite.Apps.Experts.Api`（netcoreapp3.1 引用 net5.0 的 Framework.WebApi，NU1201 —— 停更前遗留失配，批 7 升 net10 时自然修复）。
+- 已知漏洞实证：`Microsoft.AspNetCore.Authentication.JwtBearer 5.0.7` 报 NU1902（GHSA-q7cg-43mg-qp69）—— 升级必要性的直接证据。
+- net5.0 测试项目因无 5.0 运行时**无法执行**（测试基线缺失，作为事实记录；新 TFM 下补测试）。
+
+### 批 0 结论
+
+三个 spike 全部通过，路径上的不确定性收敛：模块化引擎兼容性（最大独特风险）解除、国内 SDK 三通道可用、OpenIddict 路线落地并沉淀 7 条踩坑记录。**批 1 起进入逐批执行。**
+
+### Spike 1：国内 SDK 兼容性 ✅（2026-10-17）
+
+| SDK | 结果 |
+|---|---|
+| Senparc.Weixin.MP | ✅ 最新 16.25.4 在 net10 编译运行（当前项目用 16.12.501.1，可升级） |
+| aliyun-net-sdk-core | ✅ 最新 1.6.2 可用 |
+| Getui.Server.Api.SDK | ✅ 需**锁定 1.0.1**（不指定版本时 NuGet 列表为空，旧版可正常还原） |
+
+结论：三个消息通道全部保留可行。
+
+### Spike 2：模块化引擎 net10 冒烟 ✅（2026-10-17）
+
+net10.0 宿主 ProjectReference 引用仓库现有 `Leelite.Core`（netstandard2.1）+ `Leelite.AspNetCore`（net5.0）及其全部 5.0 时代依赖包，以下链路**全部通过**：
+
+1. net10 项目引用 netstandard2.1 / net5.0 老项目编译通过；
+2. `PhysicalFileModuleStore` 模块发现（module.json 扫描 + 配置绑定）；
+3. **PluginLoader 动态加载**：net10.0 与 netstandard2.1 两种 TFM 的模块 DLL 均加载成功（collectible ALC + `PreferSharedTypes` + `EnableHotReload` 配置不崩溃）；
+4. `[DependsOn]` 依赖拓扑排序正确（CoreModule → 业务模块顺序）；
+5. 约定注册（`ConventionManager.RegisterAssembly`）与模块 `ConfigureServices` 调用正常。
+
+结论：**运行时模块化引擎与 net10 兼容，迁移最大独特风险解除**。热重载（`Loader_Reloaded` → 宿主重启）未深测，批 6 冒烟时补验。
+
+### Spike 3：OpenIddict 7.7.2 最小桥接 ✅（2026-10-17）
+
+EF InMemory + ASP.NET Identity 桥接 + password/client_credentials 双流，全部通过：
+
+- password 流 token 桥接 Identity 用户（subject = 用户 GUID），访问受保护资源 HTTP 200；
+- client_credentials 流 token 验证通过；错误密码 400 / 无 token 401 正确拒绝。
+
+**踩坑记录（对批 3/6 的直接输入）**：
+
+1. 扩展方法命名空间变化：`GetOpenIddictServerRequest` 在 7.x 位于 `Microsoft.AspNetCore` 命名空间（旧教程的 `using OpenIddict.Server.AspNetCore` 失效，直接编译报 CS1061）；
+2. 7.x 要求**显式注册加密证书**（`AddDevelopmentEncryptionCertificate()`），仅 `AddDevelopmentSigningCertificate()` 不够（运行时 ID 失败）；
+3. 自定义 token 端点必须 `EnableTokenEndpointPassthrough()`；
+4. 非 HTTPS 环境需 `DisableTransportSecurityRequirement()`（仅开发）；
+5. **`AddIdentity` 会把默认认证方案设为 cookie，需显式覆盖为 OpenIddict 验证方案** —— Leelite 的 Identity 模块与 STS 同宿主场景必踩；
+6. EF 集成需在 `OnModelCreating` 中 `builder.UseOpenIddict()`；
+7. 官方 7.0 迁移指南：涉及**数据库 schema 变更**（列加大），批 3 迁移时需生成新迁移。
+
+结论：OpenIddict 路线验证成立，批 3/6 的 IdentityServer 系列重写可按常规工作量估时（token 端点 + 管理界面 CRUD）。
 
 ## 迁移批次总览
 
