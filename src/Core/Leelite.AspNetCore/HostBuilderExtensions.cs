@@ -33,6 +33,14 @@ namespace Microsoft.Extensions.Hosting
                 HostManager.Context.HostServices = services.BuildServiceProvider();
             });
 
+            // 启动期对全部已注册 DbContext 应用迁移（新环境一键初始化）。
+            // HostedService 按注册顺序执行，必须最先注册才能先于模块的启动服务（播种等）执行；
+            // DbContext 类型在 StartAsync 时才扫描，此时模块均已加载。
+            builder.ConfigureServices((hostContext, services) =>
+            {
+                services.AddHostedService<DatabaseInitializeHostedService>();
+            });
+
             // 配置模块
             builder.ConfigureModules();
 

@@ -6,6 +6,8 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
+#nullable disable
+
 namespace Leelite.Modules.Identity.Migrations.PostgreSQL
 {
     [DbContext(typeof(IdentityContext))]
@@ -15,57 +17,60 @@ namespace Leelite.Modules.Identity.Migrations.PostgreSQL
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn)
-                .HasAnnotation("ProductVersion", "3.1.2")
+                .HasAnnotation("ProductVersion", "10.0.4")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
+
+            NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("Leelite.Modules.Identity.Models.RoleAgg.Role", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
-                        .HasColumnType("character varying(256)")
-                        .HasMaxLength(256);
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
 
                     b.Property<string>("Description")
-                        .HasColumnType("character varying(1024)")
-                        .HasMaxLength(1024);
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
 
                     b.Property<string>("Name")
-                        .HasColumnType("character varying(256)")
-                        .HasMaxLength(256);
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
 
                     b.Property<string>("NormalizedName")
-                        .HasColumnType("character varying(256)")
-                        .HasMaxLength(256);
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("NormalizedName")
                         .IsUnique()
-                        .HasName("RoleNameIndex");
+                        .HasDatabaseName("RoleNameIndex");
 
-                    b.ToTable("Identity_Roles");
+                    b.ToTable("Identity_Roles", (string)null);
                 });
 
             modelBuilder.Entity("Leelite.Modules.Identity.Models.RoleClaimAgg.RoleClaim", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("ClaimType")
-                        .HasColumnType("character varying(256)")
-                        .HasMaxLength(256);
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
 
                     b.Property<string>("ClaimValue")
-                        .HasColumnType("character varying(256)")
-                        .HasMaxLength(256);
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
 
                     b.Property<int>("RoleId")
                         .HasColumnType("integer");
@@ -74,15 +79,16 @@ namespace Leelite.Modules.Identity.Migrations.PostgreSQL
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("Identity_RoleClaims");
+                    b.ToTable("Identity_RoleClaims", (string)null);
                 });
 
             modelBuilder.Entity("Leelite.Modules.Identity.Models.UserAgg.User", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("integer");
@@ -92,15 +98,15 @@ namespace Leelite.Modules.Identity.Migrations.PostgreSQL
 
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
-                        .HasColumnType("character varying(256)")
-                        .HasMaxLength(256);
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
 
                     b.Property<DateTime?>("CreationTime")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Creator")
-                        .HasColumnType("character varying(256)")
-                        .HasMaxLength(256);
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
 
                     b.Property<long>("CreatorId")
                         .HasColumnType("bigint");
@@ -115,57 +121,58 @@ namespace Leelite.Modules.Identity.Migrations.PostgreSQL
                         .HasColumnType("boolean");
 
                     b.Property<DateTime?>("LastModificationTime")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<long>("LastModifierId")
                         .HasColumnType("bigint");
 
                     b.Property<string>("Modifier")
-                        .HasColumnType("character varying(256)")
-                        .HasMaxLength(256);
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
 
                     b.Property<string>("NickName")
-                        .HasColumnType("character varying(256)")
-                        .HasMaxLength(256);
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
 
                     b.Property<string>("ProfilePicture")
-                        .HasColumnType("character varying(1024)")
-                        .HasMaxLength(1024);
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
 
                     b.Property<string>("RealName")
-                        .HasColumnType("character varying(256)")
-                        .HasMaxLength(256);
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
 
                     b.Property<string>("SecurityStamp")
-                        .HasColumnType("character varying(256)")
-                        .HasMaxLength(256);
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
 
                     b.Property<string>("Sex")
-                        .HasColumnType("character varying(1)")
-                        .HasMaxLength(1);
+                        .HasMaxLength(1)
+                        .HasColumnType("character varying(1)");
 
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("boolean");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Identity_Users");
+                    b.ToTable("Identity_Users", (string)null);
                 });
 
             modelBuilder.Entity("Leelite.Modules.Identity.Models.UserClaimAgg.UserClaim", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
                     b.Property<string>("ClaimType")
-                        .HasColumnType("character varying(256)")
-                        .HasMaxLength(256);
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
 
                     b.Property<string>("ClaimValue")
-                        .HasColumnType("character varying(256)")
-                        .HasMaxLength(256);
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
 
                     b.Property<long>("UserId")
                         .HasColumnType("bigint");
@@ -174,23 +181,24 @@ namespace Leelite.Modules.Identity.Migrations.PostgreSQL
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Identity_UserClaims");
+                    b.ToTable("Identity_UserClaims", (string)null);
                 });
 
             modelBuilder.Entity("Leelite.Modules.Identity.Models.UserFingerprintAgg.UserFingerprint", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
                     b.Property<string>("FingerName")
-                        .HasColumnType("character varying(64)")
-                        .HasMaxLength(64);
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
 
                     b.Property<string>("Fingerprint")
-                        .HasColumnType("character varying(1024)")
-                        .HasMaxLength(1024);
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
 
                     b.Property<bool>("IsEnabled")
                         .HasColumnType("boolean");
@@ -202,38 +210,39 @@ namespace Leelite.Modules.Identity.Migrations.PostgreSQL
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Identity_UserFingerprints");
+                    b.ToTable("Identity_UserFingerprints", (string)null);
                 });
 
             modelBuilder.Entity("Leelite.Modules.Identity.Models.UserKeyAgg.UserKey", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
                     b.Property<bool>("IsEnabled")
                         .HasColumnType("boolean");
 
                     b.Property<string>("KeyId")
-                        .HasColumnType("character varying(64)")
-                        .HasMaxLength(64);
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
 
                     b.Property<string>("PublicKey")
-                        .HasColumnType("character varying(1024)")
-                        .HasMaxLength(1024);
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
 
                     b.Property<string>("SignatureData")
-                        .HasColumnType("character varying(1024)")
-                        .HasMaxLength(1024);
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
 
                     b.Property<string>("SignatureRule")
-                        .HasColumnType("character varying(256)")
-                        .HasMaxLength(256);
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Identity_UserKeys");
+                    b.ToTable("Identity_UserKeys", (string)null);
                 });
 
             modelBuilder.Entity("Leelite.Modules.Identity.Models.UserLoginAgg.UserLogin", b =>
@@ -245,8 +254,8 @@ namespace Leelite.Modules.Identity.Migrations.PostgreSQL
                         .HasColumnType("text");
 
                     b.Property<string>("ProviderDisplayName")
-                        .HasColumnType("character varying(256)")
-                        .HasMaxLength(256);
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
 
                     b.Property<long>("UserId")
                         .HasColumnType("bigint");
@@ -255,22 +264,20 @@ namespace Leelite.Modules.Identity.Migrations.PostgreSQL
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Identity_UserLogins");
+                    b.ToTable("Identity_UserLogins", (string)null);
                 });
 
             modelBuilder.Entity("Leelite.Modules.Identity.Models.UserRoleAgg.UserRole", b =>
                 {
                     b.Property<long>("_userId")
-                        .HasColumnName("UserId")
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasColumnName("UserId");
 
                     b.Property<int>("_roleId")
-                        .HasColumnName("RoleId")
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasColumnName("RoleId");
 
-                    b.Property<long?>("UserId")
-                        .IsRequired()
-                        .HasColumnName("UserRole_UserId")
+                    b.Property<long>("UserId")
                         .HasColumnType("bigint");
 
                     b.HasKey("_userId", "_roleId");
@@ -279,14 +286,18 @@ namespace Leelite.Modules.Identity.Migrations.PostgreSQL
 
                     b.HasIndex("_roleId");
 
-                    b.ToTable("Identity_UserRoles");
+                    b.ToTable("Identity_UserRoles", null, t =>
+                        {
+                            t.Property("UserId")
+                                .HasColumnName("UserId1");
+                        });
                 });
 
             modelBuilder.Entity("Leelite.Modules.Identity.Models.UserTokenAgg.UserToken", b =>
                 {
                     b.Property<long>("_userId")
-                        .HasColumnName("UserId")
-                        .HasColumnType("bigint");
+                        .HasColumnType("bigint")
+                        .HasColumnName("UserId");
 
                     b.Property<string>("_loginProvider")
                         .HasColumnType("text");
@@ -294,20 +305,22 @@ namespace Leelite.Modules.Identity.Migrations.PostgreSQL
                     b.Property<string>("_name")
                         .HasColumnType("text");
 
-                    b.Property<long?>("UserId")
-                        .IsRequired()
-                        .HasColumnName("UserToken_UserId")
+                    b.Property<long>("UserId")
                         .HasColumnType("bigint");
 
                     b.Property<string>("Value")
-                        .HasColumnType("character varying(256)")
-                        .HasMaxLength(256);
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
 
                     b.HasKey("_userId", "_loginProvider", "_name");
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Identity_UserTokens");
+                    b.ToTable("Identity_UserTokens", null, t =>
+                        {
+                            t.Property("UserId")
+                                .HasColumnName("UserId1");
+                        });
                 });
 
             modelBuilder.Entity("Leelite.Modules.Identity.Models.RoleClaimAgg.RoleClaim", b =>
@@ -327,20 +340,20 @@ namespace Leelite.Modules.Identity.Migrations.PostgreSQL
                                 .HasColumnType("bigint");
 
                             b1.Property<string>("NormalizedUserName")
-                                .HasColumnName("NormalizedUserName")
-                                .HasColumnType("character varying(256)")
-                                .HasMaxLength(256);
+                                .HasMaxLength(32)
+                                .HasColumnType("character varying(32)")
+                                .HasColumnName("NormalizedUserName");
 
                             b1.Property<string>("UserName")
-                                .HasColumnName("UserName")
-                                .HasColumnType("character varying(256)")
-                                .HasMaxLength(256);
+                                .HasMaxLength(32)
+                                .HasColumnType("character varying(32)")
+                                .HasColumnName("UserName");
 
                             b1.HasKey("UserId");
 
                             b1.HasIndex("NormalizedUserName")
                                 .IsUnique()
-                                .HasName("UserNameIndex");
+                                .HasDatabaseName("UserNameIndex");
 
                             b1.ToTable("Identity_Users");
 
@@ -354,24 +367,24 @@ namespace Leelite.Modules.Identity.Migrations.PostgreSQL
                                 .HasColumnType("bigint");
 
                             b1.Property<string>("Email")
-                                .HasColumnName("Email")
-                                .HasColumnType("character varying(256)")
-                                .HasMaxLength(256);
+                                .HasMaxLength(32)
+                                .HasColumnType("character varying(32)")
+                                .HasColumnName("Email");
 
                             b1.Property<bool>("EmailConfirmed")
-                                .HasColumnName("EmailConfirmed")
+                                .HasMaxLength(32)
                                 .HasColumnType("boolean")
-                                .HasMaxLength(256);
+                                .HasColumnName("EmailConfirmed");
 
                             b1.Property<string>("NormalizedEmail")
-                                .HasColumnName("NormalizedEmail")
-                                .HasColumnType("character varying(256)")
-                                .HasMaxLength(256);
+                                .HasMaxLength(32)
+                                .HasColumnType("character varying(32)")
+                                .HasColumnName("NormalizedEmail");
 
                             b1.HasKey("UserId");
 
                             b1.HasIndex("NormalizedEmail")
-                                .HasName("EmailIndex");
+                                .HasDatabaseName("EmailIndex");
 
                             b1.ToTable("Identity_Users");
 
@@ -385,8 +398,8 @@ namespace Leelite.Modules.Identity.Migrations.PostgreSQL
                                 .HasColumnType("bigint");
 
                             b1.Property<string>("FeatureCode")
-                                .HasColumnName("FeatureCode")
-                                .HasColumnType("text");
+                                .HasColumnType("text")
+                                .HasColumnName("FeatureCode");
 
                             b1.HasKey("UserId");
 
@@ -402,40 +415,40 @@ namespace Leelite.Modules.Identity.Migrations.PostgreSQL
                                 .HasColumnType("bigint");
 
                             b1.Property<string>("Address")
-                                .HasColumnName("Address")
+                                .HasMaxLength(256)
                                 .HasColumnType("character varying(256)")
-                                .HasMaxLength(256);
+                                .HasColumnName("Address");
 
                             b1.Property<DateTimeOffset>("EndDate")
-                                .HasColumnName("EndDate")
-                                .HasColumnType("timestamp with time zone");
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("EndDate");
 
                             b1.Property<string>("Ethnicity")
-                                .HasColumnName("Ethnicity")
+                                .HasMaxLength(32)
                                 .HasColumnType("character varying(32)")
-                                .HasMaxLength(32);
+                                .HasColumnName("Ethnicity");
 
                             b1.Property<string>("Fingerprint")
-                                .HasColumnName("Fingerprint")
-                                .HasColumnType("text");
+                                .HasColumnType("text")
+                                .HasColumnName("Fingerprint");
 
                             b1.Property<string>("IDNumber")
-                                .HasColumnName("IDNumber")
+                                .HasMaxLength(32)
                                 .HasColumnType("character varying(32)")
-                                .HasMaxLength(32);
+                                .HasColumnName("IDNumber");
 
                             b1.Property<string>("IssuingAuthority")
-                                .HasColumnName("IssuingAuthority")
+                                .HasMaxLength(64)
                                 .HasColumnType("character varying(64)")
-                                .HasMaxLength(64);
+                                .HasColumnName("IssuingAuthority");
 
                             b1.Property<string>("Photo")
-                                .HasColumnName("Photo")
-                                .HasColumnType("text");
+                                .HasColumnType("text")
+                                .HasColumnName("Photo");
 
                             b1.Property<DateTimeOffset>("StartDate")
-                                .HasColumnName("StartDate")
-                                .HasColumnType("timestamp with time zone");
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("StartDate");
 
                             b1.HasKey("UserId");
 
@@ -451,12 +464,12 @@ namespace Leelite.Modules.Identity.Migrations.PostgreSQL
                                 .HasColumnType("bigint");
 
                             b1.Property<bool>("LockoutEnabled")
-                                .HasColumnName("LockoutEnabled")
-                                .HasColumnType("boolean");
+                                .HasColumnType("boolean")
+                                .HasColumnName("LockoutEnabled");
 
                             b1.Property<DateTimeOffset?>("LockoutEnd")
-                                .HasColumnName("LockoutEnd")
-                                .HasColumnType("timestamp with time zone");
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("LockoutEnd");
 
                             b1.HasKey("UserId");
 
@@ -472,9 +485,9 @@ namespace Leelite.Modules.Identity.Migrations.PostgreSQL
                                 .HasColumnType("bigint");
 
                             b1.Property<string>("PasswordHash")
-                                .HasColumnName("PasswordHash")
+                                .HasMaxLength(1024)
                                 .HasColumnType("character varying(1024)")
-                                .HasMaxLength(1024);
+                                .HasColumnName("PasswordHash");
 
                             b1.HasKey("UserId");
 
@@ -490,14 +503,14 @@ namespace Leelite.Modules.Identity.Migrations.PostgreSQL
                                 .HasColumnType("bigint");
 
                             b1.Property<string>("PhoneNumber")
-                                .HasColumnName("PhoneNumber")
+                                .HasMaxLength(64)
                                 .HasColumnType("character varying(64)")
-                                .HasMaxLength(64);
+                                .HasColumnName("PhoneNumber");
 
                             b1.Property<bool>("PhoneNumberConfirmed")
-                                .HasColumnName("PhoneNumberConfirmed")
+                                .HasMaxLength(64)
                                 .HasColumnType("boolean")
-                                .HasMaxLength(64);
+                                .HasColumnName("PhoneNumberConfirmed");
 
                             b1.HasKey("UserId");
 
@@ -506,6 +519,20 @@ namespace Leelite.Modules.Identity.Migrations.PostgreSQL
                             b1.WithOwner()
                                 .HasForeignKey("UserId");
                         });
+
+                    b.Navigation("Account");
+
+                    b.Navigation("Email");
+
+                    b.Navigation("Facial");
+
+                    b.Navigation("IDCard");
+
+                    b.Navigation("Lock");
+
+                    b.Navigation("Password");
+
+                    b.Navigation("Phone");
                 });
 
             modelBuilder.Entity("Leelite.Modules.Identity.Models.UserClaimAgg.UserClaim", b =>

@@ -17,7 +17,7 @@ namespace Leelite.Framework.Domain.Command
         public Command()
         {
             Id = Guid.NewGuid();
-            EventTime = DateTime.Now;
+            EventTime = DateTime.UtcNow;
         }
 
         public Guid Id { get; set; }

@@ -59,7 +59,7 @@ namespace Leelite.Modules.MessageCenter.Jobs
                     PageSize = 100
                 },
                 ReadState = false,
-                EndCreateTime = DateTime.Now,
+                EndCreateTime = DateTime.UtcNow,
                 Delivered = false
             };
 

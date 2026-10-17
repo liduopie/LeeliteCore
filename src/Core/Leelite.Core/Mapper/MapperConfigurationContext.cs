@@ -23,7 +23,7 @@ namespace Leelite.Core.Mapper
                 configure.Invoke(expression);
             }
 
-            return new MapperConfiguration(expression).CreateMapper();
+            return new MapperConfiguration(expression, Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance).CreateMapper();
         }
     }
 }

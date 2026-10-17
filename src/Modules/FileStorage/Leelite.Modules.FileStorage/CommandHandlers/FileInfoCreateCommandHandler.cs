@@ -53,7 +53,7 @@ namespace Leelite.Modules.FileStorage.CommandHandlers
         {
             var entity = _mapper.Map<FileItem>(request.Source);
 
-            entity.CreationTime = DateTime.Now;
+            entity.CreationTime = DateTime.UtcNow;
 
             HybridFileInfo fileInfo;
 

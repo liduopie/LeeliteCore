@@ -30,6 +30,15 @@ namespace Leelite.Modules.MessageCenter.Jobs
             _platformRepository = platformRepository;
             _pushRecordRepository = pushRecordRepository;
             _pushProviderFactory = providerFactory;
+        }
+
+        /// <summary>
+        /// 加载启用的推送平台到缓存。
+        /// 构造期不查库：新环境首次启动时数据库尚未迁移（Hangfire 激活早于迁移服务）。
+        /// </summary>
+        private void LoadPlatforms()
+        {
+            if (_providerCache.Count > 0) return;
 
             var platforms = _platformRepository.Find(c => c.IsEnabled);
 
@@ -41,6 +50,8 @@ namespace Leelite.Modules.MessageCenter.Jobs
 
         public void Execute(PerformContext context)
         {
+            LoadPlatforms();
+
             // 获取过期的Session
             var parameter = new PushRecordQueryParameter()
             {

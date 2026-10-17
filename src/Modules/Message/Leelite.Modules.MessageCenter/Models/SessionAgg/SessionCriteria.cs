@@ -56,9 +56,9 @@ namespace Leelite.Modules.MessageCenter.Models.SessionAgg
         public static Criterion<Session> Expired(bool state)
         {
             if (state)
-                return new DirectCriterion<Session>(c => c.ExpirationTime < DateTime.Now);
+                return new DirectCriterion<Session>(c => c.ExpirationTime < DateTime.UtcNow);
             else
-                return new DirectCriterion<Session>(c => c.ExpirationTime >= DateTime.Now);
+                return new DirectCriterion<Session>(c => c.ExpirationTime >= DateTime.UtcNow);
         }
     }
 }

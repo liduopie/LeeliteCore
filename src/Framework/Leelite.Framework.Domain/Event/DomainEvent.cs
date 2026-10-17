@@ -17,7 +17,7 @@ namespace Leelite.Framework.Domain.Event
         public DomainEvent()
         {
             Id = Guid.NewGuid();
-            EventTime = DateTime.Now;
+            EventTime = DateTime.UtcNow;
         }
 
         public Guid Id { get; set; }

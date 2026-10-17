@@ -74,9 +74,9 @@ namespace Leelite.Modules.MessageCenter.Models.MessageAgg
         public static Criterion<Message> Expired(bool state)
         {
             if (state)
-                return new DirectCriterion<Message>(c => c.ExpirationTime < DateTime.Now);
+                return new DirectCriterion<Message>(c => c.ExpirationTime < DateTime.UtcNow);
             else
-                return new DirectCriterion<Message>(c => c.ExpirationTime >= DateTime.Now);
+                return new DirectCriterion<Message>(c => c.ExpirationTime >= DateTime.UtcNow);
         }
 
         /// <summary>

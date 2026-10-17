@@ -119,6 +119,7 @@ namespace Leelite.Modules.MessageCenter.UniPush
 
             template.setAPNInfo(apnpayload);
 
+            // 个推 SDK 契约参数（推送有效期窗口），保留本地时间语义
             string begin = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
             string end = DateTime.Now.AddDays(1).ToString("yyyy-MM-dd HH:mm:ss");
             template.setDuration(begin, end);

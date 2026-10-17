@@ -38,10 +38,11 @@ namespace Microsoft.Extensions.DependencyInjection
                 var dbProviderName = options.ProviderType;
 
                 // 如果是使用独立项目存放迁移，自动按照.**格式进行默认规则处理
+                // （迁移项目命名约定为 PostgreSQL 后缀，与 provider 枚举名 Npgsql 对齐）
                 var migrationsAssemblyName = typeof(TContext).Assembly.GetName().Name;
                 if (separateMigrations)
                 {
-                    migrationsAssemblyName = migrationsAssemblyName + "." + dbProviderName;
+                    migrationsAssemblyName = migrationsAssemblyName + "." + (dbProviderName == DatabaseProviderType.Npgsql ? "PostgreSQL" : dbProviderName.ToString());
                 }
 
                 switch (dbProviderName)

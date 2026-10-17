@@ -24,9 +24,9 @@ namespace Leelite.Modules.MessageCenter.Models.PushRecordAgg
         public static Criterion<PushRecord> Expired(bool state)
         {
             if (state)
-                return new DirectCriterion<PushRecord>(c => c.ExpirationTime < DateTime.Now);
+                return new DirectCriterion<PushRecord>(c => c.ExpirationTime < DateTime.UtcNow);
             else
-                return new DirectCriterion<PushRecord>(c => c.ExpirationTime >= DateTime.Now);
+                return new DirectCriterion<PushRecord>(c => c.ExpirationTime >= DateTime.UtcNow);
         }
     }
 }

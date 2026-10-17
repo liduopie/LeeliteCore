@@ -216,6 +216,26 @@
 
 **验证**：`Framework.XUnitTest` 25/25（新增桥接转换测试：事件字段 → 命令 Source 映射）；两 sln 全绿；HybridFS 14/14；冒烟登录页 200。
 
+## timestamptz 改造：时间戳全面 UTC 化（2026-10-17 执行完毕）
+
+1. **`DateTime.Now` → `UtcNow`（11 处 / 7 文件）**：框架核心（Command/DomainEvent 的 EventTime）、MessageCenter 查询边界（3 个 Criteria）、FileStorage 写库点、演示代码。UniPush 的 2 处保留 `Now`（个推 SDK 的外部契约参数，已注释）。
+2. **移除 `Npgsql.EnableLegacyTimestampBehavior` 兼容开关**：全库时间列统一 `timestamp with time zone`（UTC 语义）。
+3. **Identity 补 `AlignTimestamptz` 迁移**：老迁移快照中显式 `timestamp without time zone` 的 2 列（Users.CreationTime/LastModificationTime）修正。
+4. **迁移程序集拼名对齐**：`AddDbContext(separateMigrations)` 的拼名规则修正为项目命名惯例（`PostgreSQL` 后缀，而非枚举名 `Npgsql`）。
+5. **MessageCenter.PostgreSQL 迁移程序集编译接入宿主**（纯迁移类无类型冲突），MessageContext 随宿主自动迁移。
+6. **新库首启的三个时序缺陷修复**（删库重建暴露）：
+   - `DatabaseInitializeHostedService` 注册层级错误（Startup 层晚于模块的 HostBuilder 层）—— 移至 `ConfigureLeeliteWebCore`、模块加载之前；
+   - `PushJob` 构造函数查库（Hangfire 激活早于迁移）—— 改惰性 `LoadPlatforms`；
+   - `OpenIddictSeedHostedService` 抢跑 —— 随迁移顺序修正解决。
+
+**最终验证**：全新数据库一键启动 —— 7 个 Context 自动迁移、播种完成、全库 12 个时间列 **100% timestamptz**、登录页 200、authorize 302、25/25 测试、HybridFS 14/14。
+
+## 伴随决策：AutoMapper 升 15.1.1
+
+改造过程中全量审计暴露 CVE-2026-32933（DoS，深嵌套映射栈溢出）影响**全部免费线（≤14）**，修复仅在商业版。决策：升级 **15.1.1**（Lucky Penny 对营收 < $5M 免费额度，本项目适用；`MapperConfiguration` 构造需补 `ILoggerFactory`）。若未来跨过营收线，切 Mapperly 等内核是 IObjectMapper 门面预留的既定路径。
+
+**遗留待办**：全量审计还暴露少量传递依赖漏洞（KubernetesClient / Cryptography.Pkcs / SQLitePCLRaw.e_sqlite3），盲猜版本钉扎低效已回退 —— 需按各 GHSA 公告的精确修复版本逐一对齐，作为独立事项处理。BloggingContext（Dev 示例）与 FileStorageContext（物理模块边界）的自动迁移失败为已知记录项。
+
 ### Spike 1：国内 SDK 兼容性 ✅（2026-10-17）
 
 | SDK | 结果 |
