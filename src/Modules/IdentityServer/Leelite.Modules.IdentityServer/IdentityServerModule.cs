@@ -1,5 +1,3 @@
-﻿using IdentityServer4.EntityFramework.Storage;
-
 using Leelite.Commons.Host;
 using Leelite.Core.Module;
 using Leelite.Modules.IdentityServer.Contexts;
@@ -14,14 +12,10 @@ namespace Leelite.Modules.IdentityServer
         {
             var services = context.ServiceDescriptors;
 
-            services.AddDbContext<PersistedGrantContext>("IdentityServer");
-            services.AddDbContext<ConfigurationContext>("IdentityServer");
+            services.AddDbContext<OpenIddictDbContext>("IdentityServer");
             services.AddDbContext<DataProtectionDbContext>("IdentityServer");
-            services.AddConfigurationDbContext();
-            services.AddOperationalDbContext();
 
-            services.AddHealthChecks().AddDbContextCheck<PersistedGrantContext>(nameof(PersistedGrantContext), tags: new[] { "database" });
-            services.AddHealthChecks().AddDbContextCheck<ConfigurationContext>(nameof(ConfigurationContext), tags: new[] { "database" });
+            services.AddHealthChecks().AddDbContextCheck<OpenIddictDbContext>(nameof(OpenIddictDbContext), tags: new[] { "database" });
         }
     }
 }

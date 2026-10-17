@@ -88,6 +88,26 @@
 
 **验证**：两 sln 全绿；`Framework.XUnitTest` 15/15 通过（MediatR 12 + FusionCache 2 + Hangfire 1.8 下无回归）；HybridFS 11/14 维持 —— 3 个失败为状态依赖型（测试间共享 Sqlite 文件库 + 硬编码期望值，net5.0 时代无法运行、无历史基线），已排除迁移引入可能（AsQueryable 改写对已实现 IQueryable 的 DbSet 无行为影响），作为既有问题挂起，待批 7 前如仍未解决再评估修复或标记 skip。
 
+## 第二轮・批 3：OpenIddict 替换 IdentityServer4 + AutoMapper 14（2026-10-17 执行完毕）
+
+**替换范围与实现**：
+
+1. **基座 `Leelite.Modules.IdentityServer`**：删除 Skoruba EF 包与 IS4 双上下文（ConfigurationContext/PersistedGrantContext + 老 EF 迁移 + TableConsts），新增 `OpenIddictDbContext`（`builder.UseOpenIddict()`）；`DataProtectionDbContext` 保留（与 IS4 无关）。
+2. **STS 模块重写**（OpenIddict 7.7.2，spike 3 模式）：
+   - `AddOpenIddict().AddCore(EF→OpenIddictDbContext).AddServer(authorize+token 端点, code+PKCE / client_credentials, 开发证书).AddValidation(UseLocalServer)`；
+   - `AuthorizeController`：cookie 登录验证（挑战到 `/Identity/Account/Login`）→ 签发授权码；code+PKCE 兑换由 OpenIddict 自动处理；
+   - `TokenController`：仅处理 client_credentials；
+   - `OidcConfigurationController` 重写为配置驱动（`IdentityServer:Clients:{id}` 节），保留 `/_configuration/{clientId}` 端点供 Angular oidc-client 拉参（取代 ApiAuthorization 的 ClientRequestParametersProvider）；
+   - `OpenIddictSeedHostedService`：启动期从配置播种客户端（SPA profile 自动生成 4200 端口回调地址）。
+3. **Admin 三项目移出 sln**（目录保留）：依赖 Skoruba/IS4 数据模型，批 6 用 OpenIddict 重写。
+4. **AutoMapper 10.1.1 → 14.0.1**（锁已解除）：`MapperConfiguration` 构造改为 `MapperConfigurationExpression` + `NullLoggerFactory`（14 要求 ILoggerFactory）。
+
+**踩坑（spike 3 结论的复现）**：`GetOpenIddictServerRequest` 扩展需 `using Microsoft.AspNetCore;`（7.x 命名空间变更），在 AuthorizeController/TokenController 各补一处。
+
+**验证**：两 sln 全绿；`Framework.XUnitTest` 15/15（AutoMapper 14 无回归）；**漏洞类警告 0 条**（JwtBearer 5.0.7 随 ApiAuthorization.IdentityServer 移除而消失）。
+
+**待办移交**：AppHost 启动冒烟需 PostgreSQL 环境（本机未运行）；OpenIddict 的 PostgreSQL EF 迁移生成（宿主侧 `dotnet ef`）；Admin 系列 OpenIddict 重写（批 6）；授权码流端到端验证（Angular 前端联调，随批 6 冒烟）。
+
 ### Spike 1：国内 SDK 兼容性 ✅（2026-10-17）
 
 | SDK | 结果 |

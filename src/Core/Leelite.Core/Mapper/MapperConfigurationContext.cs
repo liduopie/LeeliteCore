@@ -16,15 +16,14 @@ namespace Leelite.Core.Mapper
 
         public IMapper CreateMapper()
         {
-            Action<IMapperConfigurationExpression> action = (c) =>
-            {
-                foreach (var configure in _configures)
-                {
-                    configure.Invoke(c);
-                }
+            var expression = new MapperConfigurationExpression();
 
-            };
-            return new MapperConfiguration(action).CreateMapper();
+            foreach (var configure in _configures)
+            {
+                configure.Invoke(expression);
+            }
+
+            return new MapperConfiguration(expression, Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance).CreateMapper();
         }
     }
 }

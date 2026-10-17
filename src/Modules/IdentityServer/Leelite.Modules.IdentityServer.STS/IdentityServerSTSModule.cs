@@ -1,14 +1,16 @@
-﻿using System;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
 
 using Leelite.AspNetCore.Modular;
 using Leelite.Commons.Host;
-using Leelite.Modules.Identity.Models.UserAgg;
-using Leelite.Modules.IdentityServer.Contexts;
 
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
+
+using OpenIddict.Abstractions;
+using OpenIddict.Server.AspNetCore;
 
 namespace Leelite.Modules.IdentityServer.STS
 {
@@ -18,23 +20,38 @@ namespace Leelite.Modules.IdentityServer.STS
         {
             var services = context.ServiceDescriptors;
 
-            services.AddIdentityServer(
-                option =>
+            services.AddOpenIddict()
+                .AddCore(options => options.UseEntityFrameworkCore().UseDbContext<Contexts.OpenIddictDbContext>())
+                .AddServer(options =>
                 {
-                    option.UserInteraction.LoginUrl = "/Identity/Account/Login";
-                    option.UserInteraction.LogoutUrl = "/Identity/Account/Logout";
-                }).AddApiAuthorization<User, PersistedGrantContext>();
+                    options.SetAuthorizationEndpointUris("/connect/authorize");
+                    options.SetTokenEndpointUris("/connect/token");
 
-            services.AddAuthentication()
-                .AddIdentityServerJwt();
+                    // SPA（授权码 + PKCE）与程序化访问（客户端凭证）双通道
+                    options.AllowAuthorizationCodeFlow().RequireProofKeyForCodeExchange();
+                    options.AllowClientCredentialsFlow();
 
-            // TODO:Uri 修改为配置文件
-            // services.AddHealthChecks().AddIdentityServer(new Uri("http://localhost:5000"), "Identity Server");
+                    options.AddDevelopmentSigningCertificate();
+                    options.AddDevelopmentEncryptionCertificate();
+
+                    options.UseAspNetCore()
+                        .EnableAuthorizationEndpointPassthrough()
+                        .EnableTokenEndpointPassthrough()
+                        .DisableTransportSecurityRequirement(); // 开发环境 HTTP，生产部署移除
+                })
+                .AddValidation(options =>
+                {
+                    options.UseLocalServer();
+                    options.UseAspNetCore();
+                });
+
+            // 启动期从 IdentityServer:Clients 配置节播种客户端
+            services.AddHostedService<OpenIddictSeedHostedService>();
         }
 
         public override void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
-            app.UseIdentityServer();
+            // OpenIddict 通过认证中间件处理协议端点，无需额外管道
         }
     }
 }
