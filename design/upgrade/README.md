@@ -39,6 +39,33 @@
 
 三个 spike 全部通过，路径上的不确定性收敛：模块化引擎兼容性（最大独特风险）解除、国内 SDK 三通道可用、OpenIddict 路线落地并沉淀 7 条踩坑记录。**批 1 起进入逐批执行。**
 
+## 第一轮：全局 TFM 切换（2026-10-17 执行完毕）
+
+**执行序调整（重要）**：EF Core 10 仅含 net10.0 目标，而 netstandard2.1 项目无法引用 net10.0 项目 —— 若按原批次只升叶子层，上层全部 NU1201 断裂。故改为**两轮法**：第一轮全仓一次性切 TFM（包不主动升级），第二轮再按批 1–8 自下而上升包（批次边界由包升级影响范围界定）。
+
+### 第一轮动作与结果
+
+1. **87 个项目 TFM → net10.0**（51 个 netstandard2.1、35 个 net5.0、1 个 netcoreapp3.1）。
+2. **LINQ 二义性修复（21 处 / 4 文件）**：net10 BCL 新增 `System.Linq.AsyncEnumerable` 与 EF 扩展在 `DbSet` 上冲突（CS0121/CS1940），统一加 `.AsQueryable()` 消歧（编译期消歧、运行时零影响）。涉及 `HybridFS.Core/FileManager.cs`、`Modules.Identity` 的 UserStore/RoleStore。
+3. **被迫升级集**（与新 TFM/共享框架直接冲突的包，非主动升级）：
+   - `Microsoft.AspNetCore.*` 5.0.x → 10.0.3（6 文件；`ApiAuthorization.IdentityServer` 例外 —— 微软已废弃该包，锁回 5.0.7，批 3 随 OpenIddict 替换）；
+   - `Microsoft.AspNetCore.Identity.*` / `Microsoft.Extensions.Identity.*` → 10.0.3（消除 NU1605 降级冲突与 `IEmailSender` CS0433）；
+   - `Microsoft.Extensions.*` 5.0.x → 10.0.3（10 文件，同因）；
+   - HybridFS 的 `EF Core Relational/Sqlite` 5.0.7 → 10.0.3（老 SQLitePCLRaw 原生库 `e_sqlite3` 在 macOS arm64 加载失败）。
+4. **Experts 历史遗留修复**：3 个文件的老命名空间漂移（`Leelite.Core.Modular.*` → `Leelite.Core.Module.*`、`Leelite.Commons.Validation` → `Leelite.Core.Validation`、`ModuleStartupBase` → `ModuleBase`）；`UpdateDatabase` 钩子已被框架移除，暂改私有方法并留 TODO（批 7 恢复为 IHostedService）。
+
+### 第一轮验证
+
+| 指标 | 基线 | 第一轮后 |
+|---|---|---|
+| LeeliteCore.sln | 84/85（Identity.UI Razor 挂） | **85/85 全绿**（Razor 问题被 TFM 切换顺带修复） |
+| LeeliteCore.Apps.sln | 81/82（Experts.Api NU1201） | **82/82 全绿** |
+| Framework.XUnitTest | 跑不了（无 5.0 运行时） | **15/15 通过** |
+| HybridFS.XUnitTest | 跑不了 | 11/14 通过，3 个失败为状态依赖型断言（硬编码文件名/时间戳/目录计数，无历史基线）→ **批 2 调查项** |
+| Commons.XUnitTest | 跑不了 | 无可用测试（空项目，记录在案） |
+
+**已知残留**：JWT/IdentityServer4 体系仍在老包上运行（`ApiAuthorization.IdentityServer` 5.0.7、JwtBearer 已升 10.0.3 消除漏洞警告）；EF Core 主链仍为 5.0.7 —— 均属第二轮各批次范围。
+
 ### Spike 1：国内 SDK 兼容性 ✅（2026-10-17）
 
 | SDK | 结果 |

@@ -31,13 +31,13 @@ namespace HybridFS.FileSystem
         /// <inheritdoc/>
         public async Task<FileIndex> GetFileIndexAsync(string path)
         {
-            return await _context.FileIndexs.Where(c => c.Path == path).FirstOrDefaultAsync();
+            return await _context.FileIndexs.AsQueryable().Where(c => c.Path == path).FirstOrDefaultAsync();
         }
 
         /// <inheritdoc/>
         public async Task<HybridFileInfo> GetFileInfoAsync(string path)
         {
-            var index = await _context.FileIndexs.Where(c => c.Path == path).FirstOrDefaultAsync();
+            var index = await _context.FileIndexs.AsQueryable().Where(c => c.Path == path).FirstOrDefaultAsync();
 
             if (index == null) return null;
 
@@ -47,7 +47,7 @@ namespace HybridFS.FileSystem
         /// <inheritdoc/>
         public async Task<HybridDirectoryInfo> GetDirectoryInfoAsync(string path)
         {
-            var index = await _context.FileIndexs.Where(c => c.Path == path).FirstOrDefaultAsync();
+            var index = await _context.FileIndexs.AsQueryable().Where(c => c.Path == path).FirstOrDefaultAsync();
 
             if (index == null) return null;
 
@@ -59,7 +59,7 @@ namespace HybridFS.FileSystem
         {
             if (includeSubDirectories)
             {
-                var files = from c in _context.FileIndexs
+                var files = from c in _context.FileIndexs.AsQueryable()
                             where c.DirectoryPath.StartsWith(path)
                             select c;
 
@@ -67,7 +67,7 @@ namespace HybridFS.FileSystem
             }
             else
             {
-                var files = from c in _context.FileIndexs
+                var files = from c in _context.FileIndexs.AsQueryable()
                             where c.IsDirectory == false && c.DirectoryPath == path
                             select c;
 
@@ -80,7 +80,7 @@ namespace HybridFS.FileSystem
         {
             if (string.IsNullOrEmpty(path)) return null;
 
-            var index = await _context.FileIndexs.Where(c => c.Path == path).FirstOrDefaultAsync();
+            var index = await _context.FileIndexs.AsQueryable().Where(c => c.Path == path).FirstOrDefaultAsync();
 
             if (index == null) return null;
 
@@ -95,7 +95,7 @@ namespace HybridFS.FileSystem
                 if (string.IsNullOrEmpty(path)) return true;
 
                 // 检查文件夹记录是否完整
-                var index = await _context.FileIndexs.Where(c => c.Path == path).FirstOrDefaultAsync();
+                var index = await _context.FileIndexs.AsQueryable().Where(c => c.Path == path).FirstOrDefaultAsync();
 
                 if (index != null) return true;
 
@@ -130,7 +130,7 @@ namespace HybridFS.FileSystem
         public async Task<HybridFileInfo> CreateFileFromStreamAsync(string path, Stream inputStream, bool overwrite = false)
         {
             // 检查文件夹记录是否完整
-            var index = await _context.FileIndexs.Where(c => c.Path == path).FirstOrDefaultAsync();
+            var index = await _context.FileIndexs.AsQueryable().Where(c => c.Path == path).FirstOrDefaultAsync();
             if (index != null && overwrite == false) throw new FileHasExistedException("同名文件已经存在!", path);
 
             // 创建文件记录
@@ -154,7 +154,7 @@ namespace HybridFS.FileSystem
             index.LastVisitTimeUtc = nowTime;
 
             var md5 = GetStreamMD5(inputStream);
-            var file = await (from c in _context.FileIndexs
+            var file = await (from c in _context.FileIndexs.AsQueryable()
                               where c.MD5 == md5 && c.Length == inputStream.Length
                               select c).FirstOrDefaultAsync();
             if (file == null)
@@ -184,7 +184,7 @@ namespace HybridFS.FileSystem
         {
             try
             {
-                var indexs = _context.FileIndexs.Where(c => c.Path.StartsWith(path)).OrderByDescending(c => c.Path);
+                var indexs = _context.FileIndexs.AsQueryable().Where(c => c.Path.StartsWith(path)).OrderByDescending(c => c.Path);
 
                 foreach (var item in indexs)
                 {
@@ -209,7 +209,7 @@ namespace HybridFS.FileSystem
             try
             {
                 // 检查文件夹记录是否完整
-                var index = await _context.FileIndexs.Where(c => c.Path == path).FirstOrDefaultAsync();
+                var index = await _context.FileIndexs.AsQueryable().Where(c => c.Path == path).FirstOrDefaultAsync();
 
                 if (index == null) return true;
 
@@ -230,7 +230,7 @@ namespace HybridFS.FileSystem
         /// <inheritdoc/>
         public async Task CopyFileAsync(string srcPath, string dstPath)
         {
-            var src = await _context.FileIndexs.Where(c => c.Path == srcPath).FirstOrDefaultAsync();
+            var src = await _context.FileIndexs.AsQueryable().Where(c => c.Path == srcPath).FirstOrDefaultAsync();
 
             if (src == null) return;
 
@@ -265,7 +265,7 @@ namespace HybridFS.FileSystem
         /// <inheritdoc/>
         public async Task MoveFileAsync(string oldPath, string newPath)
         {
-            var index = await _context.FileIndexs.Where(c => c.Path == oldPath).FirstOrDefaultAsync();
+            var index = await _context.FileIndexs.AsQueryable().Where(c => c.Path == oldPath).FirstOrDefaultAsync();
 
             index.Path = PathHelper.NormalizePath(newPath);
             index.DirectoryPath = PathHelper.NormalizePath(Path.GetDirectoryName(newPath));

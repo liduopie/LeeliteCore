@@ -76,7 +76,7 @@ namespace Leelite.Modules.Identity.Stores.UserStore
                 throw new ArgumentNullException(nameof(user));
             }
             var userId = user.Id;
-            return await UserLogins.Where(l => l.UserId.Equals(userId))
+            return await UserLogins.AsQueryable().Where(l => l.UserId.Equals(userId))
                 .Select(l => new UserLoginInfo(l.Id.LoginProvider, l.Id.ProviderKey, l.ProviderDisplayName)).ToListAsync(cancellationToken);
         }
 
@@ -132,7 +132,7 @@ namespace Leelite.Modules.Identity.Stores.UserStore
         /// <returns>The user login if it exists.</returns>
         protected Task<UserLogin> FindUserLoginAsync(long userId, string loginProvider, string providerKey, CancellationToken cancellationToken)
         {
-            return UserLogins.SingleOrDefaultAsync(userLogin => userLogin.UserId.Equals(userId) && userLogin.Id.LoginProvider == loginProvider && userLogin.Id.ProviderKey == providerKey, cancellationToken);
+            return UserLogins.AsQueryable().SingleOrDefaultAsync(userLogin => userLogin.UserId.Equals(userId) && userLogin.Id.LoginProvider == loginProvider && userLogin.Id.ProviderKey == providerKey, cancellationToken);
         }
 
         /// <summary>
@@ -144,7 +144,7 @@ namespace Leelite.Modules.Identity.Stores.UserStore
         /// <returns>The user login if it exists.</returns>
         protected Task<UserLogin> FindUserLoginAsync(string loginProvider, string providerKey, CancellationToken cancellationToken)
         {
-            return UserLogins.SingleOrDefaultAsync(userLogin => userLogin.Id.LoginProvider == loginProvider && userLogin.Id.ProviderKey == providerKey, cancellationToken);
+            return UserLogins.AsQueryable().SingleOrDefaultAsync(userLogin => userLogin.Id.LoginProvider == loginProvider && userLogin.Id.ProviderKey == providerKey, cancellationToken);
         }
 
         /// <summary>
