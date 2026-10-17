@@ -94,6 +94,9 @@ namespace HybridFS.XUnitTest
                     filemd5 = BitConverter.ToString(output).Replace("-", "");
                 }
 
+                // 计算哈希后复位流位置，否则创建的是空文件
+                stream.Position = 0;
+
                 info = await manager.CreateFileFromStreamAsync(filePath, stream);
             }
 
