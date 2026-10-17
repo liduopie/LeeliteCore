@@ -32,6 +32,7 @@
     <ProjectReference Include="..\..\Core\Leelite.AspNetCore\Leelite.AspNetCore.csproj" />
     <ProjectReference Include="..\..\Extensions\Leelite.Extensions.EntityFramework\Leelite.Extensions.EntityFramework.csproj" />
     <ProjectReference Include="..\..\Modules\Identity\Leelite.Modules.Identity\Leelite.Modules.Identity.csproj" />
+    <ProjectReference Include="..\..\Modules\Identity\Leelite.Modules.Identity.Api\Leelite.Modules.Identity.Api.csproj" />
     <ProjectReference Include="..\..\Modules\Identity\Leelite.Modules.Identity.UI\Leelite.Modules.Identity.UI.csproj" />
     <ProjectReference Include="..\..\Modules\IdentityServer\Leelite.Modules.IdentityServer.STS\Leelite.Modules.IdentityServer.STS.csproj" />
     <!-- 迁移程序集编译接入：宿主启动期统一迁移需要解析物理模块的迁移（纯迁移类，无类型冲突） -->

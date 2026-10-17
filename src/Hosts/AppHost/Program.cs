@@ -17,6 +17,7 @@ namespace AppHost
             // 不会出现在 Default AssemblyLoadContext，模块扫描会漏掉它们）
             _ = typeof(Leelite.Modules.Identity.IdentityModule).Assembly;
             _ = typeof(Leelite.Modules.Identity.UI.IdentityUIModule).Assembly;
+            _ = typeof(Leelite.Modules.Identity.WebApi.IdentityWebApiModule).Assembly;
             _ = typeof(Leelite.Modules.IdentityServer.IdentityServerModule).Assembly;
             _ = typeof(Leelite.Modules.IdentityServer.STS.IdentityServerSTSModule).Assembly;
             // 迁移程序集（宿主启动期统一迁移解析用，借 public 迁移类触发加载）
