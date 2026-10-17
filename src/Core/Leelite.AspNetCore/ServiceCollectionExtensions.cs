@@ -15,12 +15,6 @@ namespace Microsoft.Extensions.DependencyInjection
             builderAction?.Invoke(mvcBuilder);
 
             services.AddLeeliteCore();
-
-            // In production, the Angular files will be served from this directory
-            services.AddSpaStaticFiles(configuration =>
-            {
-                configuration.RootPath = "ClientApp";
-            });
         }
     }
 }

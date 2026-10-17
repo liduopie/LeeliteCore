@@ -25,13 +25,9 @@ namespace Microsoft.AspNetCore.Builder
             }
             app.UseHttpsRedirection();
 
+            // wwwroot 静态资源（global_assets/layout-assets 由发布编排从
+            // LeeliteCore.StaticFiles 拷入；admin SPA 产物发布至 wwwroot/admin）
             app.UseStaticFiles();
-
-
-            if (!env.IsDevelopment())
-            {
-                app.UseSpaStaticFiles();
-            }
 
             app.UseRouting();
 
@@ -47,19 +43,6 @@ namespace Microsoft.AspNetCore.Builder
             });
 
             app.UseModularMvc(env);
-
-            app.UseSpa(spa =>
-            {
-                // To learn more about options for serving an Angular SPA from ASP.NET Core,
-                // see https://go.microsoft.com/fwlink/?linkid=864501
-
-                spa.Options.SourcePath = "ClientApp";
-
-                if (env.IsDevelopment())
-                {
-                    spa.UseProxyToSpaDevelopmentServer("http://localhost:4200");
-                }
-            });
         }
     }
 }
