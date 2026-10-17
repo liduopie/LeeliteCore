@@ -205,6 +205,17 @@
 
 **验证**：`Framework.XUnitTest` 24/24（新增发件箱三测：失败落库 / 重试成功移除 / 超限放弃）；冒烟：OutboxContext 自动迁移、登录页 + discovery 200、发件箱表建立。
 
+## 事件体系收官：MessageCenter 通道转发集成（2026-10-17 执行完毕）
+
+**关键发现**：MessageCenter 已内建"消息类型 → 推送策略"映射（`MessageType.PushStrategy` + Session→Message→PushRecord→各 PushProvider 的 Job 流水线）—— 设计稿决策 B（事件→通道映射）无需新方案，通道投递复用既有管线。
+
+1. **约定式桥接**：领域事件实现 `INotificationEvent`（UserId / MessageTypeId / Title / Description）即自动转为站内消息 —— 由 `NotificationConvention` 扫描各模块程序集，为每个实现类型注册开放泛型 `NotificationEventHandler<TEvent>`。
+2. **桥接走命令总线**：`NotificationEventHandler` 发送 `CreateCommand<MessageCreateRequest, MessageDto, Message, long>`（门面哲学：命令优先，经 CRUD 管线落库并触发 Message 自己的领域事件）。
+3. **投递链路闭环**：领域事件 →（桥接）→ 站内 Message →（既有推送策略）→ PushRecord →（PushJob）→ SignalR / 短信 / 微信 / 推送通道；上游失败由 Outbox 兜底重试。
+4. 无回流循环：Message 实体的事件不实现 INotificationEvent。
+
+**验证**：`Framework.XUnitTest` 25/25（新增桥接转换测试：事件字段 → 命令 Source 映射）；两 sln 全绿；HybridFS 14/14；冒烟登录页 200。
+
 ### Spike 1：国内 SDK 兼容性 ✅（2026-10-17）
 
 | SDK | 结果 |
