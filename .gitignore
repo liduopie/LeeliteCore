@@ -335,3 +335,6 @@ ASALocalRun/
 # Project Name
 !Leelite.Modules.User
 !Leelite.Modules.Log
+
+# 工具会话状态
+.mimosa/
