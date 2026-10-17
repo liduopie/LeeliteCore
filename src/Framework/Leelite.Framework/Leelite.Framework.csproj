@@ -9,6 +9,7 @@
   </ItemGroup>
 
   <ItemGroup>
+
     <ProjectReference Include="..\..\Core\Leelite.Core\Leelite.Core.csproj" />
     <ProjectReference Include="..\Leelite.Framework.Data\Leelite.Framework.Data.csproj" />
     <ProjectReference Include="..\Leelite.Framework.Domain\Leelite.Framework.Domain.csproj" />

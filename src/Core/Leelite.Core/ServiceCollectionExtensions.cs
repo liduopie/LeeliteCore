@@ -21,7 +21,7 @@ namespace Leelite.Core
 
             var serviceConfig = new MediatRServiceConfiguration();
 
-            serviceConfig.AsScoped();
+            serviceConfig.Lifetime = ServiceLifetime.Scoped;
 
             ServiceRegistrar.AddRequiredServices(services, serviceConfig);
         }

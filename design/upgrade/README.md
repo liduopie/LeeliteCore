@@ -77,6 +77,17 @@
 
 **验证**：两 sln 全绿；`Framework.XUnitTest` 15/15 通过（EF 10 下无回归）；HybridFS 11/14 维持（3 个状态依赖型失败仍留批 2）。
 
+## 第二轮・批 2：核心层包升级（2026-10-17 执行完毕）
+
+1. **`Microsoft.AspNetCore.SignalR 1.1.0` 删除**，`Leelite.Core` 改用 `<FrameworkReference Include="Microsoft.AspNetCore.App" />`（服务器端 SignalR 在共享框架中）；
+2. **FusionCache 0.1.5 → 2.3.2**：`AddFusionCache(options => ...)` 过时（错误级），迁移为 2.x Builder 风格 `AddFusionCache().WithOptions(...)`；
+3. **Hangfire 全仓 1.7.24 → 1.8.21**（Core/AspNetCore/Hangfire 模块/MessageCenter 一并统一）；
+4. **MediatR 9 → 12.4.1**（最后免费 MIT 版）：`MediatR.Extensions.Microsoft.DependencyInjection` 包移除（已并入主包）；`AsScoped()` → `Lifetime = ServiceLifetime.Scoped`；`MediatRConvention` 的 `AddMediatRClasses` 重写为 `RegisterServicesFromAssembly` + `AddRequiredServices` 模式；注意 `MediatRServiceConfiguration` 在 12.x 位于 `Microsoft.Extensions.DependencyInjection` 命名空间；
+5. **AutoMapper 14 升级撤回**：`IdentityServer4.EntityFramework.Storage 4.1.2` 硬性锁定 `AutoMapper >= 10 < 11`（NU1107）—— **AutoMapper 14 必须与 IdentityServer4 替换捆绑，移至批 3/6 执行**；
+6. **漏洞清理**：`Directory.Build.props`（两仓库）统一压制 Newtonsoft.Json 13.0.4、Microsoft.Rest.ClientRuntime 2.3.24；Swashbuckle 6.1.4 → 9.0.3。漏洞类警告 52 → 4（剩余 4 条全部源于锁回的 `ApiAuthorization.IdentityServer 5.0.7` → JwtBearer 5.0.7，批 3 移除该包后自然消失）。
+
+**验证**：两 sln 全绿；`Framework.XUnitTest` 15/15 通过（MediatR 12 + FusionCache 2 + Hangfire 1.8 下无回归）；HybridFS 11/14 维持 —— 3 个失败为状态依赖型（测试间共享 Sqlite 文件库 + 硬编码期望值，net5.0 时代无法运行、无历史基线），已排除迁移引入可能（AsQueryable 改写对已实现 IQueryable 的 DbSet 无行为影响），作为既有问题挂起，待批 7 前如仍未解决再评估修复或标记 skip。
+
 ### Spike 1：国内 SDK 兼容性 ✅（2026-10-17）
 
 | SDK | 结果 |

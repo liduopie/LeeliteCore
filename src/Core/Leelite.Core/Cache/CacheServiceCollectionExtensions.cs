@@ -27,10 +27,11 @@ namespace Leelite.Core.Cache
             // REGISTER THE FUSION CACHE SERIALIZER
             services.AddFusionCacheSystemTextJsonSerializer();
 
-            // REGISTER FUSION CACHE
-            services.AddFusionCache(options =>
-            {
-                configuration.GetSection("Cache:FusionCacheEntryOptions").Bind(options);
+            // REGISTER FUSION CACHE（2.x Builder 方式）
+            services.AddFusionCache()
+                .WithOptions(options =>
+                {
+                    configuration.GetSection("Cache:FusionCacheEntryOptions").Bind(options);
 
                 options.DefaultEntryOptions = new FusionCacheEntryOptions
                 {

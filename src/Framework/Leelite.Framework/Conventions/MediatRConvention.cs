@@ -1,8 +1,9 @@
-﻿using System.Collections.Generic;
-using System.Reflection;
+﻿using System.Reflection;
 using Leelite.Commons.Convention;
 using Leelite.Commons.Host;
+using MediatR;
 using MediatR.Registration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Leelite.Framework.Conventions
 {
@@ -10,11 +11,11 @@ namespace Leelite.Framework.Conventions
     {
         public void RegisterAssembly(Assembly assembly)
         {
-            IList<Assembly> assemblies = new List<Assembly>() {
-                assembly
-            };
+            var serviceConfig = new MediatRServiceConfiguration();
 
-            ServiceRegistrar.AddMediatRClasses(HostManager.Context.ServiceDescriptors, assemblies);
+            serviceConfig.RegisterServicesFromAssembly(assembly);
+
+            ServiceRegistrar.AddRequiredServices(HostManager.Context.ServiceDescriptors, serviceConfig);
         }
     }
 }
