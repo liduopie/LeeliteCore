@@ -1,5 +1,5 @@
-﻿using AutoMapper;
-using Leelite.Commons.Host;
+﻿using Leelite.Commons.Host;
+using Leelite.Core.Mapper;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -7,11 +7,11 @@ namespace Leelite.Framework.Service
 {
     public abstract class AbstractService
     {
-        private readonly IMapper _mapper;
+        private readonly IObjectMapper _mapper;
 
         protected AbstractService(ILogger logger)
         {
-            _mapper = HostManager.Context.HostServices.GetService<IMapper>();
+            _mapper = HostManager.Context.HostServices.GetService<IObjectMapper>();
             Logger = logger;
         }
 

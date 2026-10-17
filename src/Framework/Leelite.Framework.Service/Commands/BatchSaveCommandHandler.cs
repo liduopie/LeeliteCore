@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
+using Leelite.Core.Mapper;
 using Leelite.Framework.Domain.Aggregate;
 using Leelite.Framework.Domain.Command;
 using Leelite.Framework.Domain.Event;
@@ -18,11 +18,11 @@ namespace Leelite.Framework.Service.Commands
     {
         private readonly IRepository<TEntity, TKey> _repository;
         private readonly IDomainEventBus _domainEventBus;
-        private readonly IMapper _mapper;
+        private readonly IObjectMapper _mapper;
         public BatchSaveCommandHandler(
             IRepository<TEntity, TKey> repository,
             IDomainEventBus domainEventBus,
-            IMapper mapper)
+            IObjectMapper mapper)
         {
             _repository = repository;
             _domainEventBus = domainEventBus;

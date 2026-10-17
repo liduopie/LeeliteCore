@@ -183,6 +183,17 @@
 
 **已知边界（记录）**：物理部署模块的迁移程序集在宿主侧无法解析（FileStorageContext 的 MigrateAsync 反射加载失败）—— 物理模块的数据库初始化仍需模块自处理或后续演进宿主模块加载顺序。
 
+## 方向 C 内化・第二批：IObjectMapper 门面（2026-10-17 执行完毕）
+
+按 ABP 模式完成对象映射的门面化（为将来更换映射内核留口）：
+
+1. **`Leelite.Core/Mapper/IObjectMapper`**：门面接口（`Map<TDestination>` / `Map<TSource, TDestination>` / 原地映射三方法族），业务代码面向它；
+2. **`AutoMapperObjectMapper`**：AutoMapper 13 内核适配器 —— 更换内核（如 Mapster）时仅需新增实现；
+3. **装配切换**：`AddMapper()` 注册 `IObjectMapper` 单例（包装 `MapperConfigurationContext` 产物），`IMapper` 降为内核实现细节；各模块 Profile 收集机制不变；
+4. **调用点迁移（5 个文件）**：`AbstractService`、Create/Update/BatchSave CommandHandler、FileStorage 的 FileInfoCreateCommandHandler 全部改注入 `IObjectMapper` —— 业务侧 `IMapper` 引用清零。
+
+**验证**：两 sln 全绿；18/18 测试；运行时冒烟（登录页 200 + authorize 302，覆盖查询栈与命令链的映射路径）。
+
 ### Spike 1：国内 SDK 兼容性 ✅（2026-10-17）
 
 | SDK | 结果 |

@@ -3,12 +3,12 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 
-using AutoMapper;
 using HybridFS.FileSystem;
 using HybridFS.FileSystem.Exceptions;
 using HybridFS.FileSystem.Models;
 using HybridFS.Utility;
 
+using Leelite.Core.Mapper;
 using Leelite.Core.Settings;
 using Leelite.Framework.Domain.Command;
 using Leelite.Framework.Domain.Event;
@@ -27,7 +27,7 @@ namespace Leelite.Modules.FileStorage.CommandHandlers
     {
         private readonly IRepository<FileItem, Guid> _repository;
         private readonly IDomainEventBus _domainEventBus;
-        private readonly IMapper _mapper;
+        private readonly IObjectMapper _mapper;
 
         private readonly FileStorageOptions _options;
 
@@ -36,7 +36,7 @@ namespace Leelite.Modules.FileStorage.CommandHandlers
         public FileInfoCreateCommandHandler(
             IRepository<FileItem, Guid> repository,
             IDomainEventBus domainEventBus,
-            IMapper mapper,
+            IObjectMapper mapper,
             ISettingManager settingManage,
             IFileManager fileManager)
         {

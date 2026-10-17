@@ -10,7 +10,8 @@ namespace Leelite.Core.Mapper
         {
             var context = HostManager.Context.HostServices.GetService<MapperConfigurationContext>();
 
-            services.AddSingleton(context.CreateMapper());
+            // 门面接口为业务侧依赖；AutoMapper IMapper 保留为内核实现细节
+            services.AddSingleton<IObjectMapper>(new AutoMapperObjectMapper(context.CreateMapper()));
         }
     }
 }
