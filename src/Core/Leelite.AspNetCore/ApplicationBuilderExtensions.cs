@@ -26,7 +26,7 @@ namespace Microsoft.AspNetCore.Builder
             app.UseHttpsRedirection();
 
             // wwwroot 静态资源（global_assets/layout-assets 由发布编排从
-            // LeeliteCore.StaticFiles 拷入；admin SPA 产物发布至 wwwroot/admin）
+            // LeeliteCore.ClientApp/static 拷入；admin SPA 产物发布至 wwwroot/admin）
             app.UseDefaultFiles();
             app.UseStaticFiles();
 
