@@ -20,8 +20,8 @@ namespace AppHost
             _ = typeof(Leelite.Modules.Identity.WebApi.IdentityWebApiModule).Assembly;
             _ = typeof(Leelite.Modules.IdentityServer.IdentityServerModule).Assembly;
             _ = typeof(Leelite.Modules.IdentityServer.STS.IdentityServerSTSModule).Assembly;
-            // 迁移程序集（宿主启动期统一迁移解析用，借 public 迁移类触发加载）
-            _ = typeof(Leelite.Modules.MessageCenter.PostgreSQL.Migrations.AlignEf10).Assembly;
+            // 迁移程序集（宿主启动期统一迁移解析用；Marker 与具体迁移类解耦）
+            _ = typeof(Leelite.Modules.MessageCenter.PostgreSQL.PostgreSQLMarker).Assembly;
 
             try
             {

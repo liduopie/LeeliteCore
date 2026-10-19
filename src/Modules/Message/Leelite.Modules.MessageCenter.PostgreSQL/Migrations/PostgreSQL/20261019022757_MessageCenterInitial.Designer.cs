@@ -10,18 +10,18 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace Leelite.Modules.MessageCenter.PostgreSQL.Migrations
+namespace Leelite.Modules.MessageCenter.PostgreSQL.Migrations.PostgreSQL
 {
     [DbContext(typeof(MessageContext))]
-    [Migration("20261017040033_AlignEf10")]
-    partial class AlignEf10
+    [Migration("20261019022757_MessageCenterInitial")]
+    partial class MessageCenterInitial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.4")
+                .HasAnnotation("ProductVersion", "10.0.13")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);

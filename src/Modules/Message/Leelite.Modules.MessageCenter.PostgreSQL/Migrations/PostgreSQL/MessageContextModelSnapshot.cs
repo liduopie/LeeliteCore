@@ -9,7 +9,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace Leelite.Modules.MessageCenter.Migrations.PostgreSQL
+namespace Leelite.Modules.MessageCenter.PostgreSQL.Migrations.PostgreSQL
 {
     [DbContext(typeof(MessageContext))]
     partial class MessageContextModelSnapshot : ModelSnapshot
@@ -18,7 +18,7 @@ namespace Leelite.Modules.MessageCenter.Migrations.PostgreSQL
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.4")
+                .HasAnnotation("ProductVersion", "10.0.13")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
