@@ -13,18 +13,26 @@ namespace Leelite.Modules.MessageCenter.Models.MessageAgg.Services
 {
     public class MessageService : CrudService<Message, long, MessageDto, MessageCreateRequest, MessageUpdateRequest, MessageQueryParameter>, IMessageService
     {
+        private readonly IMessageRepository _messageRepository;
+
         public MessageService(
             IMessageRepository repository,
             ICommandBus commandBus,
             ILogger<MessageService> logger
             ) : base(repository, commandBus, logger)
         {
+            _messageRepository = repository;
         }
 
         [Cache(nameof(Message))]
         public override Task<MessageDto> GetByIdAsync(long id)
         {
             return base.GetByIdAsync(id);
+        }
+
+        public Task<bool> MarkReadAsync(long id, long userId)
+        {
+            return _messageRepository.MarkReadAsync(id, userId);
         }
     }
 }

@@ -12,6 +12,7 @@ namespace Leelite.Modules.MessageCenter.Dtos.MessageDtos
         ISoftDeleteParameter
     {
         public string Keyword { get; set; }
+        public long? UserId { get; set; }
         public DateTime? StartCreateTime { get; set; }
         public DateTime? EndCreateTime { get; set; }
         public bool? ReadState { get; set; }
@@ -35,10 +36,12 @@ namespace Leelite.Modules.MessageCenter.Dtos.MessageDtos
                 c &= MessageCriteria.CreateTimeRange(StartCreateTime.Value, EndCreateTime.Value);
             }
 
-            if (ReadState.HasValue && ReadState.Value)
-                c &= MessageCriteria.Read();
-            else
-                c &= MessageCriteria.UnRead();
+            if (UserId.HasValue)
+                c &= new DirectCriterion<Message>(m => m.UserId == UserId.Value);
+
+            // 三分支：null = 不过滤（查全部）；true = 仅已读；false = 仅未读
+            if (ReadState.HasValue)
+                c &= ReadState.Value ? MessageCriteria.Read() : MessageCriteria.UnRead();
 
             if (Delivered != null)
                 c &= MessageCriteria.Delivered(Delivered.Value);
