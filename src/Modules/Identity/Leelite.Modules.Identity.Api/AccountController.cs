@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading.Tasks;
 
 using Leelite.Modules.Identity.Models.UserAgg;
@@ -113,6 +114,46 @@ namespace Leelite.Modules.Identity.WebApi
             }
 
             return Ok(new { seeded = true, userName });
+        }
+
+        /// <summary>
+        /// 管理端新增用户 —— 必须走 UserManager 哈希管线；
+        /// 通用 CRUD Post 端点不处理密码哈希（PasswordHash 原样落库），禁用于建号。
+        /// </summary>
+        public sealed class CreateUserRequest
+        {
+            public string UserName { get; set; }
+            public string NickName { get; set; }
+            public string Password { get; set; }
+        }
+
+        [HttpPost]
+        [Authorize]
+        public async Task<IActionResult> CreateUser([FromBody] CreateUserRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(request?.UserName)
+                || string.IsNullOrWhiteSpace(request.NickName)
+                || string.IsNullOrWhiteSpace(request.Password))
+            {
+                return BadRequest(new { message = "用户名、昵称、密码不能为空" });
+            }
+
+            if (await _userManager.FindByNameAsync(request.UserName) != null)
+            {
+                return BadRequest(new { message = "用户名已存在" });
+            }
+
+            var result = await _userManager.CreateAsync(
+                new User { NickName = request.NickName, Account = new UserAccount { UserName = request.UserName } },
+                request.Password);
+
+            if (!result.Succeeded)
+            {
+                return BadRequest(new { message = string.Join("; ", result.Errors.Select(e => e.Description)) });
+            }
+
+            var user = await _userManager.FindByNameAsync(request.UserName);
+            return Ok(new { user?.Id, userName = request.UserName, nickName = request.NickName });
         }
     }
 }
