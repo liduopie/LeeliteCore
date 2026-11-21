@@ -8,6 +8,7 @@
     <PackageReference Include="Finbuckle.MultiTenant" Version="10.1.1" />
     <PackageReference Include="Finbuckle.MultiTenant.AspNetCore" Version="10.1.1" />
     <PackageReference Include="Finbuckle.MultiTenant.EntityFrameworkCore" Version="10.1.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.13" />
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.13" />
   </ItemGroup>
 

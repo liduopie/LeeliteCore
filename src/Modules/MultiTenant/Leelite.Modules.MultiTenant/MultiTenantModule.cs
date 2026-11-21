@@ -27,6 +27,9 @@ namespace Leelite.Modules.MultiTenant
 
             services.AddMultiTenantCore(configuration);
 
+            // 租户用户 JWT 认证（命名方案，管理端认证不受影响）
+            services.AddMultiTenantAuth(configuration);
+
             services.AddHealthChecks().AddDbContextCheck<Contexts.MultiTenantContext>(tags: new[] { "database" });
         }
     }

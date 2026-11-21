@@ -7,6 +7,8 @@ using Finbuckle.MultiTenant.Extensions;
 using Leelite.Modules.MultiTenant.Contexts;
 using Leelite.Modules.MultiTenant.MultiTenant;
 
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -52,13 +54,26 @@ namespace Microsoft.Extensions.DependencyInjection
         }
 
         /// <summary>
-        /// 多租户解析中间件。放在 UseAuthentication 之后、UseAuthorization 之前，
-        /// 保证声明策略可读取已认证用户的 tenant_id 声明。
+        /// 多租户解析中间件。放在 UseAuthentication 之后、UseAuthorization 之前。
+        /// 声明策略依赖已认证 User——但 JwtBearer 为命名方案，其认证默认发生在
+        /// 授权阶段（晚于本中间件），因此先对 Bearer 方案显式认证一次填充
+        /// User（匿名/无令牌请求为 NoResult，无副作用；管理端 cookie 方案
+        /// 不受影响，令牌请求以 Bearer 身份为准）。
         /// 解析结果无条件写入 TenantInfoHolder（含 null 清空，防请求间残留），
         /// 所有租户化 DbContext 经基类读取，应用新增 Context 无需改此处。
         /// </summary>
         public static IApplicationBuilder UseMultiTenantCore(this IApplicationBuilder app)
         {
+            // 让 tenant_id 声明在租户解析前可用（见上方注释）
+            app.Use(async (context, next) =>
+            {
+                var result = await context.AuthenticateAsync(JwtBearerDefaults.AuthenticationScheme);
+                if (result.Succeeded)
+                    context.User = result.Principal;
+
+                await next(context);
+            });
+
             app.UseMultiTenant();
 
             app.Use(async (context, next) =>
