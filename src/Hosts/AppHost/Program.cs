@@ -27,6 +27,9 @@ namespace AppHost
             // MessageCenter 编译接入（MessageContext 与迁移 Designer 的类型身份一致性）
             _ = typeof(Leelite.Modules.MessageCenter.MessageCenterModule).Assembly;
             _ = typeof(Leelite.Modules.MessageCenter.Models.MessageAgg.WebApi.MessageController).Assembly;
+            // FileStorage 编译接入（迁移身份一致 + Sqlite provider 进宿主输出）
+            _ = typeof(Leelite.Modules.FileStorage.FileStorageModule).Assembly;
+            _ = typeof(Leelite.Modules.Files.WebApi.FileItemController).Assembly;
 
             try
             {

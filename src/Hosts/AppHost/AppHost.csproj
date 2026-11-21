@@ -42,6 +42,9 @@
          物理模块加载下 EF 判定"无迁移可应用"，Message 系表从不建立（与认证核心链同款决策） -->
     <ProjectReference Include="..\..\Modules\Message\Leelite.Modules.MessageCenter\Leelite.Modules.MessageCenter.csproj" />
     <ProjectReference Include="..\..\Modules\Message\Leelite.Modules.MessageCenter.Api\Leelite.Modules.MessageCenter.Api.csproj" />
+    <!-- FileStorage 编译接入：同上（迁移身份一致）+ HybridFS Sqlite provider 随依赖进宿主输出，
+         物理模块目录缺该包导致 FileStorageContext/FileSystemContext 迁移失败 -->
+    <ProjectReference Include="..\..\Modules\FileStorage\Leelite.Modules.FileStorage.Api\Leelite.Modules.FileStorage.Api.csproj" />
   </ItemGroup>
 
 </Project>
