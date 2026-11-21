@@ -29,6 +29,12 @@ namespace Leelite.Modules.Identity.Models.UserRoleAgg
                 _roleId = value.RoleId;
             }
         }
+
+        /// <summary>
+        /// Identity 约定为 TUserRole 创建的 "UserId" 属性（映射 FK 列 UserId1），
+        /// 需与主键 _userId 同值，否则插入触发 FK 违反；绑定真实 CLR 属性供赋值
+        /// </summary>
+        public long UserId { get; set; }
     }
 
     public class UserRoleKey : ValueObject<UserRoleKey>
