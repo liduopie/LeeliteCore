@@ -1,6 +1,9 @@
-﻿using Leelite.AspNetCore.Modular;
+﻿using System;
+
+using Leelite.AspNetCore.Modular;
 using Leelite.Commons.Host;
 
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,7 +13,11 @@ namespace Microsoft.AspNetCore.Builder
 {
     public static class ApplicationBuilderExtensions
     {
-        public static void UseLeeliteWebCore(this IApplicationBuilder app, IWebHostEnvironment env)
+        /// <summary>
+        /// 可选的内部管道插入点：在 UseAuthentication 之后、UseAuthorization 之前执行。
+        /// 用于多租户解析等需要已认证用户上下文的横切中间件。
+        /// </summary>
+        public static void UseLeeliteWebCore(this IApplicationBuilder app, IWebHostEnvironment env, Action<IApplicationBuilder>? configureInner = null)
         {
             // 切面层（UnitOfWorkAspect 等无请求上下文的静态层）经此解析器拿到
             // 请求作用域服务，保证 scoped 服务（如 IUnitOfWork）与请求内其余
@@ -44,6 +51,9 @@ namespace Microsoft.AspNetCore.Builder
             app.UseRouting();
 
             app.UseAuthentication();
+
+            configureInner?.Invoke(app);
+
             app.UseAuthorization();
 
             app.UseCors();
