@@ -46,6 +46,9 @@
     <!-- FileStorage 编译接入：同上（迁移身份一致）+ HybridFS Sqlite provider 随依赖进宿主输出，
          物理模块目录缺该包导致 FileStorageContext/FileSystemContext 迁移失败 -->
     <ProjectReference Include="..\..\Modules\FileStorage\Leelite.Modules.FileStorage.Api\Leelite.Modules.FileStorage.Api.csproj" />
+    <!-- Hub 应用编译接入：Hub 数据管理页（vben admin）与 Hub API 同宿主；
+         跨仓相对路径照 Experts 先例 -->
+    <ProjectReference Include="..\..\..\..\LeeliteCore.Apps\Hub\Leelite.Apps.Hub\Leelite.Apps.Hub.csproj" />
   </ItemGroup>
 
 </Project>

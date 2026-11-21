@@ -32,6 +32,8 @@ namespace AppHost
             // FileStorage 编译接入（迁移身份一致 + Sqlite provider 进宿主输出）
             _ = typeof(Leelite.Modules.FileStorage.FileStorageModule).Assembly;
             _ = typeof(Leelite.Modules.Files.WebApi.FileItemController).Assembly;
+            // Hub 应用编译接入（Hub 业务域：MasterData/Payment/Collection/Graph/Social）
+            _ = typeof(Leelite.Apps.Hub.HubModule).Assembly;
 
             try
             {

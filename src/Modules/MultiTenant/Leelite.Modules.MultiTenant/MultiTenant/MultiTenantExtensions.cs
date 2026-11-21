@@ -4,6 +4,7 @@ using Finbuckle.MultiTenant.AspNetCore;
 using Finbuckle.MultiTenant.AspNetCore.Extensions;
 using Finbuckle.MultiTenant.Extensions;
 
+using Leelite.Modules.MultiTenant.Authentication;
 using Leelite.Modules.MultiTenant.Contexts;
 using Leelite.Modules.MultiTenant.MultiTenant;
 
@@ -74,7 +75,7 @@ namespace Microsoft.Extensions.DependencyInjection
             // 让 tenant_id 声明在租户解析前可用（见上方注释）
             app.Use(async (context, next) =>
             {
-                var result = await context.AuthenticateAsync(JwtBearerDefaults.AuthenticationScheme);
+                var result = await context.AuthenticateAsync(TenantAuthDefaults.SchemeName);
                 if (result.Succeeded)
                     context.User = result.Principal;
 

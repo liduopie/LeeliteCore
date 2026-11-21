@@ -10,8 +10,9 @@ using Microsoft.IdentityModel.Tokens;
 namespace Microsoft.Extensions.DependencyInjection
 {
     /// <summary>
-    /// 租户用户 JWT 认证装配：以命名方案（Bearer）注册 JwtBearer，不设全局
-    /// 默认方案——与 Identity 管理端认证（cookie/OpenIddict）互不影响，
+    /// 租户用户 JWT 认证装配：以独立命名方案（TenantBearer）注册 JwtBearer，
+    /// 不设全局默认方案——与 Identity 管理端认证（cookie/OpenIddict 及
+    /// IdentityServerAdmin 的 "Bearer" 方案）互不影响，
     /// 租户端点以 [Authorize(AuthenticationSchemes = ...)] 显式选用。
     /// </summary>
     public static class MultiTenantAuthExtensions
@@ -25,7 +26,7 @@ namespace Microsoft.Extensions.DependencyInjection
                       ?? new TenantJwtOptions();
 
             services.AddAuthentication()
-                .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
+                .AddJwtBearer(TenantAuthDefaults.SchemeName, options =>
                 {
                     options.TokenValidationParameters = new TokenValidationParameters
                     {

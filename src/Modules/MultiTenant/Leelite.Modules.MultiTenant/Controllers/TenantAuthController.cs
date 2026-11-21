@@ -52,7 +52,7 @@ namespace Leelite.Modules.MultiTenant.WebApi
         /// 当前令牌用户信息（uid 声明取用户，租户过滤自动生效）。
         /// </summary>
         [HttpGet("me")]
-        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
+        [Authorize(AuthenticationSchemes = TenantAuthDefaults.SchemeName)]
         public async Task<ActionResult<TenantUserDto>> Me()
         {
             var uidClaim = User.FindFirstValue("uid");

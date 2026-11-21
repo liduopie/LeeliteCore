@@ -1,6 +1,15 @@
 namespace Leelite.Modules.MultiTenant.Authentication
 {
     /// <summary>
+    /// 租户认证方案常量：独立命名（"TenantBearer"）——管理端认证体系
+    /// （IdentityServerAdmin 等已注册 "Bearer" 方案）互不冲突。
+    /// </summary>
+    public static class TenantAuthDefaults
+    {
+        public const string SchemeName = "TenantBearer";
+    }
+
+    /// <summary>
     /// 租户 JWT 签发配置（绑定 MultiTenant:Jwt 配置节）。
     /// Secret 默认值仅供开发；生产环境必须通过配置覆盖（≥32 字符）。
     /// </summary>
