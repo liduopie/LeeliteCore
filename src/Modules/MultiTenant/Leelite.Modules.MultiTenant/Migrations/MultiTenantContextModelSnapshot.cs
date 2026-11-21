@@ -98,8 +98,8 @@ namespace Leelite.Modules.MultiTenant.Migrations
                         .HasColumnType("character varying(64)");
 
                     b.Property<string>("WxAppSecret")
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
 
                     b.Property<string>("WxOriginalId")
                         .HasMaxLength(64)

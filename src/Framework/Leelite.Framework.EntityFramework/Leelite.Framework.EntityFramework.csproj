@@ -5,11 +5,18 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- DataProtection 由根 Directory.Build.props 统一注入（敏感字段透明加密用） -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.13" />
+  </ItemGroup>
+
+  <!-- 审计戳拦截器读取当前 HTTP 用户（IHttpContextAccessor） -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Leelite.Framework.Domain\Leelite.Framework.Domain.csproj" />
+    <ProjectReference Include="..\Leelite.Framework.Models\Leelite.Framework.Models.csproj" />
   </ItemGroup>
 
 </Project>

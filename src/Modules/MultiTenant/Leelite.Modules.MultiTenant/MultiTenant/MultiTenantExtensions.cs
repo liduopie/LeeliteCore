@@ -7,6 +7,8 @@ using Finbuckle.MultiTenant.Extensions;
 using Leelite.Modules.MultiTenant.Contexts;
 using Leelite.Modules.MultiTenant.MultiTenant;
 
+using Leelite.Framework.EntityFramework.Interceptors;
+
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
@@ -32,9 +34,14 @@ namespace Microsoft.Extensions.DependencyInjection
         {
             var connectionString = configuration.GetConnectionString("Default");
 
-            services.AddDbContext<MultiTenantContext>(options =>
+            services.AddAuditInterceptor();
+
+            services.AddDbContext<MultiTenantContext>((serviceProvider, options) =>
             {
                 options.UseNpgsql(connectionString);
+
+                // 审计戳自动填充（CreationTime/Creator 等仅空值时填）
+                options.AddInterceptors(serviceProvider.GetRequiredService<AuditSaveChangesInterceptor>());
 
                 // 与框架 AddDbContext 惯例一致：迁移期全局压制模型差异告警
                 options.ConfigureWarnings(w =>

@@ -1,4 +1,3 @@
-﻿
 using Leelite.Framework.Models.Tree;
 
 using Microsoft.EntityFrameworkCore.Metadata.Builders;

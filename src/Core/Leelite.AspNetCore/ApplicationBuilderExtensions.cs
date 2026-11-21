@@ -19,14 +19,10 @@ namespace Microsoft.AspNetCore.Builder
         /// </summary>
         public static void UseLeeliteWebCore(this IApplicationBuilder app, IWebHostEnvironment env, Action<IApplicationBuilder>? configureInner = null)
         {
-            // 切面层（UnitOfWorkAspect 等无请求上下文的静态层）经此解析器拿到
-            // 请求作用域服务，保证 scoped 服务（如 IUnitOfWork）与请求内其余
-            // 组件（仓储 Register 等）使用同一实例
-            HostManager.Context.ScopeServicesResolver = () =>
-            {
-                var httpContext = app.ApplicationServices.GetRequiredService<IHttpContextAccessor>().HttpContext;
-                return httpContext?.RequestServices;
-            };
+            // 敏感字段透明加密转换器接入数据保护提供者（宿主默认已注册
+            // DataProtection；未初始化时转换器退化为明文，设计期/迁移不受影响）
+            Leelite.Framework.EntityFramework.Encryption.ProtectedStringConverter.Init(
+                app.ApplicationServices.GetRequiredService<Microsoft.AspNetCore.DataProtection.IDataProtectionProvider>());
 
             if (env.IsDevelopment())
             {
@@ -41,6 +37,21 @@ namespace Microsoft.AspNetCore.Builder
                 // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
             }
+
+            // 已知框架异常（NotFound/租户越权/未授权）语义化短路。
+            // 注册在异常页之后：中间件逆序冒泡，异常先经映射（已知类型短路
+            // 返回 JSON），未知异常继续冒泡进开发异常页/生产 ExceptionHandler
+            app.UseExceptionMapping();
+
+            // 切面层（UnitOfWorkAspect 等无请求上下文的静态层）经此解析器拿到
+            // 请求作用域服务，保证 scoped 服务（如 IUnitOfWork）与请求内其余
+            // 组件（仓储 Register 等）使用同一实例
+            HostManager.Context.ScopeServicesResolver = () =>
+            {
+                var httpContext = app.ApplicationServices.GetRequiredService<IHttpContextAccessor>().HttpContext;
+                return httpContext?.RequestServices;
+            };
+
             app.UseHttpsRedirection();
 
             // wwwroot 静态资源（global_assets/layout-assets 由发布编排从

@@ -69,7 +69,8 @@ namespace Leelite.Modules.MultiTenant.Contexts
 
         /// <summary>
         /// 写入租户强制（对实现 ITenant&lt;string&gt; 的实体）：新增实体未设置租户则
-        /// 覆写为当前租户；已设置的租户与当前租户不匹配视为越权写入，抛异常；
+        /// 覆写为当前租户；已设置的租户与当前租户不匹配视为越权写入，抛
+        /// <see cref="TenantViolationException"/>（异常映射中间件转 403）；
         /// 无租户上下文时的任何写入都拒绝（fail-closed）。
         /// </summary>
         private void EnforceTenantOnTracking()
@@ -83,16 +84,16 @@ namespace Leelite.Modules.MultiTenant.Contexts
                 {
                     case EntityState.Added:
                         if (TenantInfo == null)
-                            throw new InvalidOperationException("未解析到租户上下文，拒绝创建租户数据。");
+                            throw new TenantViolationException("未解析到租户上下文，拒绝创建租户数据。");
                         if (string.IsNullOrEmpty(tenantEntity.TenantId))
                             tenantEntity.TenantId = TenantInfo.Id;
                         else if (tenantEntity.TenantId != TenantInfo.Id)
-                            throw new InvalidOperationException("实体租户与当前租户不匹配，拒绝写入。");
+                            throw new TenantViolationException("实体租户与当前租户不匹配，拒绝写入。");
                         break;
                     case EntityState.Modified:
                     case EntityState.Deleted:
                         if (TenantInfo == null || tenantEntity.TenantId != TenantInfo.Id)
-                            throw new InvalidOperationException("实体租户与当前租户不匹配，拒绝变更。");
+                            throw new TenantViolationException("实体租户与当前租户不匹配，拒绝变更。");
                         break;
                 }
             }

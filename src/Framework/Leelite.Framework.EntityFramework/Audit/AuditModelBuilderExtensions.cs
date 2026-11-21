@@ -1,4 +1,4 @@
-﻿using Leelite.Framework.Models.Audit;
+using Leelite.Framework.Models.Audit;
 
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

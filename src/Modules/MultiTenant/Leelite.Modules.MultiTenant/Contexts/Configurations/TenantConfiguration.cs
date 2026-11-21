@@ -1,6 +1,7 @@
 ﻿using Finbuckle.MultiTenant.EntityFrameworkCore;
 using Finbuckle.MultiTenant.EntityFrameworkCore.Extensions;
 
+using Leelite.Framework.EntityFramework.Encryption;
 using Leelite.Modules.MultiTenant.Models.TenantAgg;
 
 using Microsoft.EntityFrameworkCore;
@@ -25,11 +26,19 @@ namespace Leelite.Modules.MultiTenant.Contexts.Configurations
             builder.Property(u => u.Icon).HasMaxLength(256);
 
             builder.Property(u => u.WxAppId).HasMaxLength(64);
-            builder.Property(u => u.WxAppSecret).HasMaxLength(128);
+
+            // 微信密钥敏感：透明加密存储（dp: 前缀格式，历史明文兼容）；
+            // 加密后不可数据库侧查询，仅整存整取
+            builder.Property(u => u.WxAppSecret)
+                .HasMaxLength(512)
+                .HasConversion(ProtectedStringConverter.For("tenant.wx-app-secret"));
+
             builder.Property(u => u.WxOriginalId).HasMaxLength(64);
             builder.Property(u => u.DefaultShareImageUrl).HasMaxLength(512);
             builder.Property(u => u.AppBundleId).HasMaxLength(128);
 
+            // ApiKey 是解析策略的查询字段（store 按 ApiKey 查租户），
+            // 加密会破坏查询——保持明文，TODO：哈希列方案（查询用哈希+加密原值）
             builder.Property(u => u.ApiKey).HasMaxLength(128);
             builder.Property(u => u.ContactName).HasMaxLength(64);
             builder.Property(u => u.ContactPhone).HasMaxLength(32);

@@ -1,4 +1,3 @@
-﻿
 using Leelite.Framework.Models.SoftDelete;
 
 using Microsoft.EntityFrameworkCore.Metadata.Builders;

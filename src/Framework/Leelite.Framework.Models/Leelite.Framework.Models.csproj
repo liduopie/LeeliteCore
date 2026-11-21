@@ -5,7 +5,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Leelite.Framework.EntityFramework\Leelite.Framework.EntityFramework.csproj" />
     <ProjectReference Include="..\Leelite.Framework.Service\Leelite.Framework.Service.csproj" />
   </ItemGroup>
 
