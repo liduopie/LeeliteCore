@@ -14,7 +14,11 @@ namespace Leelite.Modules.MultiTenant.Models.TenantAgg
     /// </summary>
     public class Tenant : AggregateRoot<string>, IEnabled, ISoftDelete, IAudit<string>
     {
-        /// <summary>租户标识名（唯一，供解析策略匹配）</summary>
+        /// <summary>
+        /// 租户标识名：唯一索引，供解析策略匹配（API Key 定位/X-Tenant-Id 头/声明）。
+        /// 唯一索引区分大小写——应用层应统一小写写入，避免 "ABC"/"abc" 并存
+        /// 导致解析命中歧义。
+        /// </summary>
         public string Name { get; set; }
 
         /// <summary>展示标题</summary>

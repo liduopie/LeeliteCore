@@ -24,6 +24,8 @@ namespace Leelite.Modules.MultiTenant.Models.TenantUserAgg
     public class TenantUser : AggregateRoot<long>, IEnabled, ISoftDelete, IAudit<long>
     {
         public string UserName { get; set; } = default!;
+
+        /// <summary>PBKDF2 哈希，格式 iterations.hex-salt.hex-hash（见 TenantUserService）</summary>
         public string PasswordHash { get; set; } = default!;
         public TenantUserType UserType { get; set; } = TenantUserType.Member;
         public string? NickName { get; set; }
