@@ -26,6 +26,7 @@ namespace Leelite.Modules.MultiTenant.Contexts
 
         public DbSet<Tenant> Tenants => Set<Tenant>();
         public DbSet<TenantUser> TenantUsers => Set<TenantUser>();
+        public DbSet<TenantMembership> TenantMemberships => Set<TenantMembership>();
 
         /// <summary>当前请求解析出的租户信息（Finbuckle 管线按请求绑定）</summary>
         public ITenantInfo? TenantInfo { get; set; }
@@ -39,6 +40,7 @@ namespace Leelite.Modules.MultiTenant.Contexts
 
             builder.ApplyConfiguration(new Configurations.TenantConfiguration());
             builder.ApplyConfiguration(new Configurations.TenantUserConfiguration());
+            builder.ApplyConfiguration(new Configurations.TenantMembershipConfiguration());
 
             // 租户行级过滤（fail-closed）：租户未解析则 CurrentTenantId 为 null，查询 0 行；
             // Tenant 注册表本身是全局数据，不参与过滤
