@@ -40,7 +40,9 @@ namespace Leelite.Modules.IdentityServer.Admin.Api.Controllers
         public async Task<IActionResult> CreateAsync([FromBody] ApplicationDto dto)
         {
             await _service.CreateAsync(dto);
-            return CreatedAtAction(nameof(GetAsync), new { clientId = dto.ClientId }, dto);
+            // 不用 CreatedAtAction：Async 后缀被路由裁剪后 action 名不匹配会抛
+            // "No route matches the supplied values"，直接拼 Location 更稳
+            return Created($"/api/oidc/applications/{Uri.EscapeDataString(dto.ClientId)}", dto);
         }
 
         [HttpPut("{clientId}")]

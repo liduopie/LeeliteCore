@@ -35,6 +35,7 @@
     <ProjectReference Include="..\..\Modules\Identity\Leelite.Modules.Identity.Api\Leelite.Modules.Identity.Api.csproj" />
     <ProjectReference Include="..\..\Modules\Identity\Leelite.Modules.Identity.UI\Leelite.Modules.Identity.UI.csproj" />
     <ProjectReference Include="..\..\Modules\IdentityServer\Leelite.Modules.IdentityServer.STS\Leelite.Modules.IdentityServer.STS.csproj" />
+    <ProjectReference Include="..\..\Modules\IdentityServerAdmin\Leelite.Modules.IdentityServer.Admin.Api\Leelite.Modules.IdentityServer.Admin.Api.csproj" />
     <!-- 迁移程序集编译接入：宿主启动期统一迁移需要解析物理模块的迁移（纯迁移类，无类型冲突） -->
     <ProjectReference Include="..\..\Modules\Message\Leelite.Modules.MessageCenter.PostgreSQL\Leelite.Modules.MessageCenter.PostgreSQL.csproj" />
   </ItemGroup>
