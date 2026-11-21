@@ -10,7 +10,7 @@ namespace Leelite.Modules.MultiTenant.Contexts
             var optionsBuilder = new DbContextOptionsBuilder<MultiTenantContext>();
             optionsBuilder.UseNpgsql("Host=127.0.0.1;Database=leelite;Username=postgres;Password=pgadmin");
 
-            return new MultiTenantContext(optionsBuilder.Options);
+            return new MultiTenantContext(optionsBuilder.Options, new MultiTenant.TenantInfoHolder());
         }
     }
 }

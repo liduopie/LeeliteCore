@@ -6,6 +6,7 @@ using Leelite.Framework.Domain.Aggregate;
 using Leelite.Framework.Models.Audit;
 using Leelite.Framework.Models.Enabled;
 using Leelite.Framework.Models.SoftDelete;
+using Leelite.Framework.Models.Tenant;
 
 namespace Leelite.Modules.MultiTenant.Models.TenantUserAgg
 {
@@ -19,9 +20,10 @@ namespace Leelite.Modules.MultiTenant.Models.TenantUserAgg
 
     /// <summary>
     /// 租户用户：租户空间内的 C 端账号（小程序/轻量密码登录）。
-    /// 与 Identity 模块的管理员 User 是两套体系；配置为多租户实体随租户行级隔离。
+    /// 与 Identity 模块的管理员 User 是两套体系；实现 ITenant&lt;string&gt; 接口，
+    /// 由 MultiTenantDbContext 基类自动接入租户行级隔离。
     /// </summary>
-    public class TenantUser : AggregateRoot<long>, IEnabled, ISoftDelete, IAudit<long>
+    public class TenantUser : AggregateRoot<long>, ITenant<string>, IEnabled, ISoftDelete, IAudit<long>
     {
         public string UserName { get; set; } = default!;
 
@@ -37,7 +39,7 @@ namespace Leelite.Modules.MultiTenant.Models.TenantUserAgg
         public DateTime? WxBindTime { get; set; }
         public DateTime? LastLoginTime { get; set; }
 
-        /// <summary>租户标识（Finbuckle 行级隔离键，引用 Tenant.Id）</summary>
+        /// <summary>租户标识（ITenant&lt;string&gt; 实现，引用 Tenant.Id，行级隔离键）</summary>
         public string TenantId { get; set; } = default!;
 
         #region IAudit<long>

@@ -39,6 +39,9 @@ namespace Microsoft.Extensions.DependencyInjection
                     w.Ignore(RelationalEventId.PendingModelChangesWarning));
             });
 
+            // 请求级租户解析结果载体：租户化 DbContext 基类构造注入读取
+            services.AddScoped<TenantInfoHolder>();
+
             services.AddMultiTenant<TenantInfo>()
                 .WithStore<MultiTenantStore>(Microsoft.Extensions.DependencyInjection.ServiceLifetime.Scoped)
                 .WithStrategy<ApiKeyTenantStrategy>(Microsoft.Extensions.DependencyInjection.ServiceLifetime.Scoped)
@@ -51,7 +54,8 @@ namespace Microsoft.Extensions.DependencyInjection
         /// <summary>
         /// 多租户解析中间件。放在 UseAuthentication 之后、UseAuthorization 之前，
         /// 保证声明策略可读取已认证用户的 tenant_id 声明。
-        /// 解析结果同时绑定到模块内多租户 DbContext 的 TenantInfo（隔离过滤器数据源）。
+        /// 解析结果无条件写入 TenantInfoHolder（含 null 清空，防请求间残留），
+        /// 所有租户化 DbContext 经基类读取，应用新增 Context 无需改此处。
         /// </summary>
         public static IApplicationBuilder UseMultiTenantCore(this IApplicationBuilder app)
         {
@@ -60,11 +64,11 @@ namespace Microsoft.Extensions.DependencyInjection
             app.Use(async (context, next) =>
             {
                 var accessor = context.RequestServices.GetService<IMultiTenantContextAccessor>();
-                var dbContext = context.RequestServices.GetService<MultiTenantContext>();
+                var holder = context.RequestServices.GetService<TenantInfoHolder>();
 
-                if (accessor != null && dbContext != null)
+                if (accessor != null && holder != null)
                 {
-                    dbContext.TenantInfo = accessor.MultiTenantContext.TenantInfo;
+                    holder.Current = accessor.MultiTenantContext?.TenantInfo;
                 }
 
                 await next(context);
