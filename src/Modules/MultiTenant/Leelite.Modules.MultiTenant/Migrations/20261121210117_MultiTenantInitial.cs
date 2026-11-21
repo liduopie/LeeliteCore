@@ -13,38 +13,6 @@ namespace Leelite.Modules.MultiTenant.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "MultiTenant_TenantMemberships",
-                columns: table => new
-                {
-                    Id = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    TenantId = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
-                    Level = table.Column<int>(type: "integer", nullable: false),
-                    Status = table.Column<int>(type: "integer", nullable: false),
-                    StartTime = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    ExpireTime = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    IsTrial = table.Column<bool>(type: "boolean", nullable: false),
-                    PaymentOrderId = table.Column<long>(type: "bigint", nullable: true),
-                    AutoRenew = table.Column<bool>(type: "boolean", nullable: false),
-                    Quotas = table.Column<string>(type: "jsonb", nullable: true),
-                    Features = table.Column<string>(type: "jsonb", nullable: true),
-                    CancelledTime = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    CancelReason = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
-                    Remark = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
-                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
-                    CreatorId = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: true),
-                    Creator = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: true),
-                    CreationTime = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    LastModifierId = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: true),
-                    Modifier = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: true),
-                    LastModificationTime = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_MultiTenant_TenantMemberships", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "MultiTenant_Tenants",
                 columns: table => new
                 {
@@ -109,16 +77,6 @@ namespace Leelite.Modules.MultiTenant.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_MultiTenant_TenantMemberships_PaymentOrderId",
-                table: "MultiTenant_TenantMemberships",
-                column: "PaymentOrderId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_MultiTenant_TenantMemberships_TenantId",
-                table: "MultiTenant_TenantMemberships",
-                column: "TenantId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_MultiTenant_Tenants_ApiKey",
                 table: "MultiTenant_Tenants",
                 column: "ApiKey");
@@ -149,9 +107,6 @@ namespace Leelite.Modules.MultiTenant.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
-                name: "MultiTenant_TenantMemberships");
-
             migrationBuilder.DropTable(
                 name: "MultiTenant_Tenants");
 
