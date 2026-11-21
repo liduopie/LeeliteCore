@@ -14,6 +14,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Leelite.Framework.WebApi
 {
+    /// <summary>
+    /// RESTful 门面控制器：GET 列表 / GET GetPageList / GET {id} / POST /
+    /// PUT {id}（id 走 [FromQuery]，路由段与 query 均需携带）/ DELETE {id}。
+    /// 注意：本门的 DELETE {id} 是单段通配——子类追加自定义动作时路径必须
+    /// 用多段嵌套（如 {userId}/Roles/{roleId}），单段字面路径（如 POST
+    /// "Assign"）会被 {id} 吞掉匹配而返回 405。
+    /// </summary>
     [ApiController]
     [Route("api/[area]/[controller]")]
     [GenericControllerNameConvention(typeof(RESTfulController<,,,,,>))]
