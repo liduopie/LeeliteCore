@@ -1,4 +1,7 @@
-﻿using Leelite.Modules.MultiTenant.Models.TenantAgg;
+﻿using Finbuckle.MultiTenant.EntityFrameworkCore;
+using Finbuckle.MultiTenant.EntityFrameworkCore.Extensions;
+
+using Leelite.Modules.MultiTenant.Models.TenantAgg;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -9,6 +12,9 @@ namespace Leelite.Modules.MultiTenant.Contexts.Configurations
     {
         public void Configure(EntityTypeBuilder<Tenant> builder)
         {
+            // 租户注册表是全局数据（租户主体本身不参与行级隔离）
+            builder.IsNotMultiTenant();
+
             builder.HasKey(u => u.Id);
             builder.ToTable(TableConsts.Tenant);
 
