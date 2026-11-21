@@ -1,6 +1,8 @@
 ﻿using Leelite.AspNetCore.Modular;
+using Leelite.Commons.Host;
 
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -10,6 +12,15 @@ namespace Microsoft.AspNetCore.Builder
     {
         public static void UseLeeliteWebCore(this IApplicationBuilder app, IWebHostEnvironment env)
         {
+            // 切面层（UnitOfWorkAspect 等无请求上下文的静态层）经此解析器拿到
+            // 请求作用域服务，保证 scoped 服务（如 IUnitOfWork）与请求内其余
+            // 组件（仓储 Register 等）使用同一实例
+            HostManager.Context.ScopeServicesResolver = () =>
+            {
+                var httpContext = app.ApplicationServices.GetRequiredService<IHttpContextAccessor>().HttpContext;
+                return httpContext?.RequestServices;
+            };
+
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();

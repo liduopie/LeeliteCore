@@ -10,6 +10,9 @@ namespace Microsoft.Extensions.DependencyInjection
         {
             // 数据库迁移服务在 ConfigureLeeliteWebCore（HostBuilder 层）注册，先于所有模块的启动服务
 
+            // IHttpContextAccessor（单例）：UseLeeliteWebCore 挂接的作用域解析器依赖它
+            services.AddHttpContextAccessor();
+
             var mvcBuilder = services.AddModularMvc();
 
             builderAction?.Invoke(mvcBuilder);

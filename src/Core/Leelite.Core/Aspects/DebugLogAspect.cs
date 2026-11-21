@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Diagnostics;
 using System.Text.Json;
+using System.Threading.Tasks;
 
 using AspectInjector.Broker;
 
@@ -30,7 +31,7 @@ namespace Leelite.Core.Aspects
             var logger = _loggerFactory.CreateLogger(type.GetGenericTypeName());
 
             logger.LogDebug($"Executing resultType {valueType.Name}");
-            logger.LogDebug($"Executing result {JsonSerializer.Serialize(value)}");
+            logger.LogDebug($"Executing result {SafeSerialize(value)}");
         }
 
         [Advice(Kind.Around, Targets = Target.Public | Target.Method)]
@@ -45,7 +46,7 @@ namespace Leelite.Core.Aspects
 
             logger.LogDebug($"Executing method {name}");
 
-            logger.LogDebug($"Executing args {JsonSerializer.Serialize(args)}");
+            logger.LogDebug($"Executing args {SafeSerialize(args)}");
 
             var sw = Stopwatch.StartNew();
 
@@ -58,6 +59,27 @@ namespace Leelite.Core.Aspects
             return result;
         }
 
+        /// <summary>
+        /// 实体/参数可能含不可 JSON 化的成员（如 Task 的 WaitHandle、循环引用），
+        /// 序列化失败降级为类型摘要——日志切面不得影响业务执行
+        /// </summary>
+        private static string SafeSerialize(object value)
+        {
+            if (value is Task)
+            {
+                // async 方法织入后 After 面拿到的是 Task，序列化它会触发
+                // WaitHandle 惰性创建，直接给类型摘要
+                return "<task>";
+            }
 
+            try
+            {
+                return JsonSerializer.Serialize(value);
+            }
+            catch (Exception ex)
+            {
+                return $"<unserializable {value?.GetType().Name ?? "null"}: {ex.GetBaseException().Message}>";
+            }
+        }
     }
 }

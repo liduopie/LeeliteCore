@@ -63,15 +63,17 @@ namespace Leelite.Framework.Conventions
 
                     HostManager.Context.ServiceDescriptors.AddTransient(batchDeleteRequestHandlerType, batchDeleteCommandHandlerType);
 
-                    // UpdateCommand
+                    // UpdateCommand（泛型首参是 UpdateRequest——args[4]；
+                    // 此前误用 args[3] CreateRequest，注册键与 CrudService.UpdateAsync
+                    // 构造的 UpdateCommand<TUpdateRequest,...> 不匹配，导致 handler 永远解析不到）
                     var updateCommandType = typeof(UpdateCommand<,,,>)
-                        .MakeGenericType(args[3], args[2], args[0], args[1]);
+                        .MakeGenericType(args[4], args[2], args[0], args[1]);
 
                     var updateRequestHandlerType = typeof(IRequestHandler<,>)
                         .MakeGenericType(updateCommandType, args[2]);
 
                     var updateCommandHandlerType = typeof(UpdateCommandHandler<,,,>)
-                        .MakeGenericType(args[3], args[2], args[0], args[1]);
+                        .MakeGenericType(args[4], args[2], args[0], args[1]);
 
                     HostManager.Context.ServiceDescriptors.AddTransient(updateRequestHandlerType, updateCommandHandlerType);
 

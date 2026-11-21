@@ -14,7 +14,7 @@ namespace Leelite.Modules.Identity.Models.RoleAgg
             var nameCriterion = new DirectCriterion<Role>(c => c.Name.Contains(keyword));
             var descriptionCriterion = new DirectCriterion<Role>(c => c.Description.Contains(keyword));
 
-            var criterion = nameCriterion && descriptionCriterion;
+            var criterion = nameCriterion || descriptionCriterion;
 
             return criterion;
         }

@@ -14,7 +14,7 @@ namespace Leelite.Modules.Identity.Dtos.RoleDtos
         {
             Criterion<Role> c = new TrueCriterion<Role>();
 
-            if (string.IsNullOrEmpty(Keyword))
+            if (!string.IsNullOrEmpty(Keyword))
                 c &= RoleCriteria.Keyword(Keyword);
 
             return c.SatisfiedBy();

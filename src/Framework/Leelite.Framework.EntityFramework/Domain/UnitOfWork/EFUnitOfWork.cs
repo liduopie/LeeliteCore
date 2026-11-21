@@ -72,7 +72,8 @@ namespace Leelite.Framework.Domain.UnitOfWork
                     item.RollbackTransaction();
                 }
 
-                throw ex;
+                // 保留原始异常栈（throw ex 会重置栈并掩盖真实失败点）
+                throw;
             }
             finally
             {
@@ -86,7 +87,13 @@ namespace Leelite.Framework.Domain.UnitOfWork
         /// <inheritdoc/>
         public void Register(IDbContext context)
         {
-            contexts.Add(context);
+            // 防重复：同一 context 可能经多条解析路径到达（如服务构造链与
+            // CommandHandler 解析的仓储注入同一 scoped 实例），重复条目会让
+            // Commit 对已提交的 context 再次 CommitTransaction 而抛异常
+            if (!contexts.Contains(context))
+            {
+                contexts.Add(context);
+            }
         }
 
         /// <inheritdoc/>

@@ -17,7 +17,7 @@ namespace Leelite.Modules.Identity.Migrations.PostgreSQL
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.4")
+                .HasAnnotation("ProductVersion", "10.0.13")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -248,10 +248,12 @@ namespace Leelite.Modules.Identity.Migrations.PostgreSQL
             modelBuilder.Entity("Leelite.Modules.Identity.Models.UserLoginAgg.UserLogin", b =>
                 {
                     b.Property<string>("_loginProvider")
-                        .HasColumnType("text");
+                        .HasColumnType("text")
+                        .HasColumnName("LoginProvider");
 
                     b.Property<string>("_providerKey")
-                        .HasColumnType("text");
+                        .HasColumnType("text")
+                        .HasColumnName("ProviderKey");
 
                     b.Property<string>("ProviderDisplayName")
                         .HasMaxLength(256)
@@ -300,10 +302,12 @@ namespace Leelite.Modules.Identity.Migrations.PostgreSQL
                         .HasColumnName("UserId");
 
                     b.Property<string>("_loginProvider")
-                        .HasColumnType("text");
+                        .HasColumnType("text")
+                        .HasColumnName("LoginProvider");
 
                     b.Property<string>("_name")
-                        .HasColumnType("text");
+                        .HasColumnType("text")
+                        .HasColumnName("Name");
 
                     b.Property<long>("UserId")
                         .HasColumnType("bigint");

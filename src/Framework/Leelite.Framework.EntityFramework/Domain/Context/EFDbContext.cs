@@ -35,7 +35,12 @@ namespace Leelite.Framework.Domain.Context
 
         public void RollbackTransaction()
         {
-            Database.RollbackTransaction();
+            // 仅在确有活动事务时回滚：UoW 汇总回滚会遍历所有 context，
+            // 对未开启事务的 context 直接调用会抛"no active transactions"而掩盖原始异常
+            if (Database.CurrentTransaction != null)
+            {
+                Database.RollbackTransaction();
+            }
         }
 
         public void UseTransaction(DbTransaction transaction)
