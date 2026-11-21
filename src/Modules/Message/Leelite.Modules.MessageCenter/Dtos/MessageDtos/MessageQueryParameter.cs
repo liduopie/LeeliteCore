@@ -24,7 +24,7 @@ namespace Leelite.Modules.MessageCenter.Dtos.MessageDtos
         {
             Criterion<Message> c = new TrueCriterion<Message>();
 
-            if (string.IsNullOrEmpty(Keyword))
+            if (!string.IsNullOrEmpty(Keyword))
                 c &= MessageCriteria.Keyword(Keyword);
 
             if (StartCreateTime != null || EndCreateTime != null)

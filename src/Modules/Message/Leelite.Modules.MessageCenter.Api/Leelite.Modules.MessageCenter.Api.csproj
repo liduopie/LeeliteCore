@@ -3,11 +3,9 @@
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
 	</PropertyGroup>
-	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
-		<OutputPath>..\..\..\Hosts\AppHost\Modules\Leelite.Modules.Message\</OutputPath>
-		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-		<CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
-	</PropertyGroup>
+	<!-- 原 Debug OutputPath 直指 Hosts/AppHost/Modules/Leelite.Modules.Message：
+	     MessageCenter 编译接入宿主后该目录会造成模块双注册（AmbiguousMatch），
+	     改回标准输出，物理模块目录已随编译接入移除 -->
 	<ItemGroup>
 		<ProjectReference Include="..\..\..\Core\Leelite.AspNetCore\Leelite.AspNetCore.csproj" />
 		<ProjectReference Include="..\..\..\Framework\Leelite.Framework.WebApi\Leelite.Framework.WebApi.csproj" />

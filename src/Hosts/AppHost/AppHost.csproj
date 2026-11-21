@@ -38,6 +38,10 @@
     <ProjectReference Include="..\..\Modules\IdentityServerAdmin\Leelite.Modules.IdentityServer.Admin.Api\Leelite.Modules.IdentityServer.Admin.Api.csproj" />
     <!-- 迁移程序集编译接入：宿主启动期统一迁移需要解析物理模块的迁移（纯迁移类，无类型冲突） -->
     <ProjectReference Include="..\..\Modules\Message\Leelite.Modules.MessageCenter.PostgreSQL\Leelite.Modules.MessageCenter.PostgreSQL.csproj" />
+    <!-- MessageCenter 编译接入：MessageContext 与迁移程序集（Designer 的 [DbContext(typeof)]）必须同 ALC，
+         物理模块加载下 EF 判定"无迁移可应用"，Message 系表从不建立（与认证核心链同款决策） -->
+    <ProjectReference Include="..\..\Modules\Message\Leelite.Modules.MessageCenter\Leelite.Modules.MessageCenter.csproj" />
+    <ProjectReference Include="..\..\Modules\Message\Leelite.Modules.MessageCenter.Api\Leelite.Modules.MessageCenter.Api.csproj" />
   </ItemGroup>
 
 </Project>

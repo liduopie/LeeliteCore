@@ -51,7 +51,10 @@ namespace Microsoft.Extensions.DependencyInjection
                         builder.UseInMemoryDatabase(connectionStringName);
                         break;
                     case DatabaseProviderType.Npgsql:
-                        builder.UseNpgsql(_connectionFactory.GetConnection(connectionStringName), c => c.MigrationsAssembly(migrationsAssemblyName));
+                        builder.UseNpgsql(_connectionFactory.GetConnection(connectionStringName), c =>
+                        {
+                            c.MigrationsAssembly(migrationsAssemblyName);
+                        });
                         break;
                     default:
                         // 数据库 provider 已精简为 InMemory（测试）与 Npgsql（生产），其余类型不再支持

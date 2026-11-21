@@ -1,8 +1,9 @@
 using System;
 using System.Linq;
-using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
+
+using Leelite.Commons.Host;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -35,20 +36,21 @@ namespace Leelite.AspNetCore.Modular
 
             foreach (var contextType in FindDbContextTypes())
             {
-                // 仅处理已通过 AddDbContext 注册的上下文
-                if (provider.GetService(contextType) is not DbContext context)
-                {
-                    continue;
-                }
-
                 try
                 {
+                    // 仅处理已通过 AddDbContext 注册的上下文；
+                    // GetService 解析（含 options 配置）也可能因依赖缺失失败，
+                    // 单个模块失败不阻塞宿主启动，由日志与健康检查暴露
+                    if (provider.GetService(contextType) is not DbContext context)
+                    {
+                        continue;
+                    }
+
                     await context.Database.MigrateAsync(cancellationToken);
                     _logger.LogInformation("数据库迁移完成：{Context}", contextType.Name);
                 }
                 catch (Exception ex)
                 {
-                    // 单个模块迁移失败不阻塞宿主启动，由日志与健康检查暴露
                     _logger.LogError(ex, "数据库迁移失败：{Context}", contextType.Name);
                 }
             }
@@ -56,16 +58,22 @@ namespace Leelite.AspNetCore.Modular
 
         public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
+        /// <summary>
+        /// 从 DI 注册表收集 DbContext 类型。
+        /// 不能用 AppDomain 程序集扫描：物理模块（PluginLoader ALC）里的
+        /// DbContext 与默认 ALC 反射到的同名类型不是同一 Type（身份分裂），
+        /// GetService(扫描到的 Type) 会落空，导致该上下文的迁移被静默跳过。
+        /// 注册表的 ServiceType 与运行时解析身份天然一致。
+        /// </summary>
         private static System.Collections.Generic.IEnumerable<Type> FindDbContextTypes()
         {
-            return AppDomain.CurrentDomain.GetAssemblies()
-                .Where(a => a.FullName!.StartsWith("Leelite"))
-                .SelectMany(a =>
-                {
-                    try { return a.GetTypes(); }
-                    catch (ReflectionTypeLoadException) { return Type.EmptyTypes; }
-                })
-                .Where(t => typeof(DbContext).IsAssignableFrom(t) && t.IsClass && !t.IsAbstract);
+            return HostManager.Context.ServiceDescriptors
+                .Where(d => d.ServiceType != null
+                            && typeof(DbContext).IsAssignableFrom(d.ServiceType)
+                            && d.ServiceType.IsClass
+                            && !d.ServiceType.IsAbstract)
+                .Select(d => d.ServiceType)
+                .Distinct();
         }
     }
 }

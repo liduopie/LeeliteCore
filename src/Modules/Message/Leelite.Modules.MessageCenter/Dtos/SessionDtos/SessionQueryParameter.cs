@@ -19,7 +19,7 @@ namespace Leelite.Modules.MessageCenter.Dtos.SessionDtos
         {
             Criterion<Session> c = new TrueCriterion<Session>();
 
-            if (string.IsNullOrEmpty(Keyword))
+            if (!string.IsNullOrEmpty(Keyword))
                 c &= SessionCriteria.Keyword(Keyword);
 
             if (StartCreateTime != null || EndCreateTime != null)
