@@ -74,8 +74,10 @@ namespace Microsoft.AspNetCore.Builder
                 endpoints.MapControllers();
                 endpoints.MapRazorPages();
 
-                // admin SPA（history 路由）：非文件的 /admin/* 请求回退到入口页
-                endpoints.MapFallbackToFile("/admin/{**path}", "admin/index.html");
+                // admin SPA（history 路由）：非文件的 /admin/* 请求回退到入口页。
+                // FallbackPolicy 生效后此端点同为 endpoint routing 端点，须显式匿名豁免，
+                // 否则未登录访问 /admin/* 会被 401 拦在 SPA 之外（鉴权由 SPA 登录链负责）
+                endpoints.MapFallbackToFile("/admin/{**path}", "admin/index.html").AllowAnonymous();
             });
 
             app.UseModularMvc(env);

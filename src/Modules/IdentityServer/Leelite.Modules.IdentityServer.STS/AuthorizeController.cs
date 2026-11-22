@@ -7,6 +7,7 @@ using Leelite.Modules.Identity.Models.UserAgg;
 using Microsoft.AspNetCore;
 
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
@@ -20,6 +21,12 @@ namespace Leelite.Modules.IdentityServer.STS
     /// <summary>
     /// 授权码端点：验证登录后签发授权码（PKCE 由 OpenIddict 校验，code 兑换自动处理）。
     /// </summary>
+    /// <remarks>
+    /// 匿名放行（FallbackPolicy 兜底鉴权下显式豁免）：登录门禁由控制器内部自管——
+    /// 未登录时以 Identity cookie scheme Challenge 302 跳登录页，若走框架兜底
+    /// 授权会以默认 scheme（JwtBearer）返回 401，破坏浏览器授权码流程。
+    /// </remarks>
+    [AllowAnonymous]
     public class AuthorizeController : Controller
     {
         private readonly UserManager<User> _userManager;

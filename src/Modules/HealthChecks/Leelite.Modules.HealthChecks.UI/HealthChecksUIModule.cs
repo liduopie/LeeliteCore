@@ -41,35 +41,37 @@ namespace Leelite.Modules.HealthChecks.UI
         {
             if (!_enabled) return;
 
+            // 健康检查/探活端点必须匿名可达（FallbackPolicy 兜底鉴权下显式豁免，
+            // 否则容器/负载均衡探活被 401 拦截）
             app.UseRouting().UseEndpoints(config =>
             {
                 config.MapHealthChecks("/health", new HealthCheckOptions
                 {
                     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
-                });
+                }).AllowAnonymous();
 
                 config.MapHealthChecksUI(setup =>
                 {
                     setup.AddCustomStylesheet(Path.Combine(this.GetModuleInfo(app.ApplicationServices).DirectoryPath, "assets/dotnet.css"));
-                });
+                }).AllowAnonymous();
 
                 config.MapHealthChecks("/healthz", new HealthCheckOptions
                 {
                     Predicate = r => r.Tags.Count == 0,
                     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
-                });
+                }).AllowAnonymous();
 
                 config.MapHealthChecks("/health-process", new HealthCheckOptions
                 {
                     Predicate = r => r.Tags.Contains("process"),
                     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
-                });
+                }).AllowAnonymous();
 
                 config.MapHealthChecks("/health-database", new HealthCheckOptions
                 {
                     Predicate = r => r.Tags.Contains("database"),
                     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
-                });
+                }).AllowAnonymous();
             });
         }
     }
