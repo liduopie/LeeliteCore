@@ -34,6 +34,8 @@ namespace AppHost
             _ = typeof(Leelite.Modules.Files.WebApi.FileItemController).Assembly;
             // Hub 应用编译接入（Hub 业务域：MasterData/Payment/Collection/Graph/Social）
             _ = typeof(Leelite.Apps.Hub.HubModule).Assembly;
+            // Inquiry 应用编译接入（询价平台：Membership 认证 + 管理面 API）
+            _ = typeof(Leelite.Apps.Inquiry.InquiryModule).Assembly;
 
             try
             {

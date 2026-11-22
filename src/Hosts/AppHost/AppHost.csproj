@@ -49,6 +49,8 @@
     <!-- Hub 应用编译接入：Hub 数据管理页（vben admin）与 Hub API 同宿主；
          跨仓相对路径照 Experts 先例 -->
     <ProjectReference Include="..\..\..\..\LeeliteCore.Apps\Hub\Leelite.Apps.Hub\Leelite.Apps.Hub.csproj" />
+    <!-- Inquiry 应用编译接入：询价平台管理面 API 同宿主（跨仓相对路径照 Hub 先例） -->
+    <ProjectReference Include="..\..\..\..\LeeliteCore.Apps\Inquiry\Leelite.Apps.Inquiry\Leelite.Apps.Inquiry.csproj" />
   </ItemGroup>
 
 </Project>
