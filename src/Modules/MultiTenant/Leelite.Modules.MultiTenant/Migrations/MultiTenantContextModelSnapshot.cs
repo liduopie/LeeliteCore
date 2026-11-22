@@ -28,12 +28,12 @@ namespace Leelite.Modules.MultiTenant.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
 
-                    b.Property<string>("ApiKey")
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
                     b.Property<DateTime?>("ApiKeyCreatedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ApiKeyHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
 
                     b.Property<string>("AppBundleId")
                         .HasMaxLength(128)
@@ -107,7 +107,7 @@ namespace Leelite.Modules.MultiTenant.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ApiKey");
+                    b.HasIndex("ApiKeyHash");
 
                     b.HasIndex("Name")
                         .IsUnique();

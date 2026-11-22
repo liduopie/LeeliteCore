@@ -45,7 +45,9 @@ namespace Leelite.Modules.MultiTenant.MultiTenant
             using var scope = _serviceProvider.CreateScope();
             var dbContext = scope.ServiceProvider.GetRequiredService<MultiTenantContext>();
 
-            var tenant = await dbContext.Tenants.FirstOrDefaultAsync(t => t.Name == identifier || t.ApiKey == identifier);
+            // identifier 两种来路：Name（header/claim 策略）或 ApiKeyHash
+            //（ApiKey 策略传入前已哈希——明文不落库）
+            var tenant = await dbContext.Tenants.FirstOrDefaultAsync(t => t.Name == identifier || t.ApiKeyHash == identifier);
 
             return Map(tenant);
         }

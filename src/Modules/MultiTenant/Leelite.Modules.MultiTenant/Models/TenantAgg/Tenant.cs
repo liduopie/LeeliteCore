@@ -42,7 +42,9 @@ namespace Leelite.Modules.MultiTenant.Models.TenantAgg
 
         #region API Key（外部服务/爬虫认证）
 
-        public string? ApiKey { get; set; }
+        /// <summary>ApiKey 的 SHA-256 哈希（hex 小写）——明文不落库，
+        /// 解析策略对传入 Key 哈希后查此列；Regenerate 只返回一次明文</summary>
+        public string? ApiKeyHash { get; set; }
         public DateTime? ApiKeyCreatedAt { get; set; }
 
         #endregion

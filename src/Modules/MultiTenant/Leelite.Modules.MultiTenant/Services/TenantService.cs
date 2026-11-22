@@ -1,11 +1,15 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 using Leelite.Framework.Domain.Command;
+using Leelite.Framework.Domain.UnitOfWork;
 using Leelite.Framework.Service;
 using Leelite.Modules.MultiTenant.Dtos.TenantDtos;
 using Leelite.Modules.MultiTenant.Interfaces;
 using Leelite.Modules.MultiTenant.Models.TenantAgg;
+using Leelite.Modules.MultiTenant.MultiTenant;
 using Leelite.Modules.MultiTenant.Repositories;
 
 using Microsoft.Extensions.Logging;
@@ -31,6 +35,25 @@ namespace Leelite.Modules.MultiTenant.Services
             }
 
             return await base.CreateAsync(request);
+        }
+
+        /// <summary>
+        /// 重新生成 ApiKey：只存哈希（明文不落库），明文仅本次响应返回一次。
+        /// 旧 Key 随哈希覆盖立即失效。
+        /// </summary>
+        [UnitOfWork]
+        public async Task<string> RegenerateApiKeyAsync(string id)
+        {
+            var entity = (await Repository.FindAsync(e => e.Id == id)).FirstOrDefault()
+                ?? throw new KeyNotFoundException($"租户 {id} 不存在。");
+
+            var apiKey = Guid.NewGuid().ToString("N");
+
+            entity.ApiKeyHash = ApiKeyHasher.Hash(apiKey);
+            entity.ApiKeyCreatedAt = DateTime.UtcNow;
+            await Repository.UpdateAsync(entity);
+
+            return apiKey;
         }
     }
 }

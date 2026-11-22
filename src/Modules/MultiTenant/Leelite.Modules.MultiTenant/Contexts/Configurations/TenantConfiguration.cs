@@ -37,14 +37,14 @@ namespace Leelite.Modules.MultiTenant.Contexts.Configurations
             builder.Property(u => u.DefaultShareImageUrl).HasMaxLength(512);
             builder.Property(u => u.AppBundleId).HasMaxLength(128);
 
-            // ApiKey 是解析策略的查询字段（store 按 ApiKey 查租户），
-            // 加密会破坏查询——保持明文，TODO：哈希列方案（查询用哈希+加密原值）
-            builder.Property(u => u.ApiKey).HasMaxLength(128);
+            // ApiKey 明文不落库——存 SHA-256 哈希（Key 本身高熵随机串，无盐足够），
+            // 解析策略对传入 Key 哈希后查此列；Regenerate 只返回一次明文
+            builder.Property(u => u.ApiKeyHash).HasMaxLength(64);
             builder.Property(u => u.ContactName).HasMaxLength(64);
             builder.Property(u => u.ContactPhone).HasMaxLength(32);
 
             builder.HasIndex(u => u.Name).IsUnique();
-            builder.HasIndex(u => u.ApiKey);
+            builder.HasIndex(u => u.ApiKeyHash);
         }
     }
 }

@@ -14,7 +14,7 @@ namespace Leelite.Modules.MultiTenant
             CreateMap<Tenant, TenantDto>();
             CreateMap<TenantCreateRequest, Tenant>()
                 .ForMember(d => d.IsEnabled, o => o.MapFrom(_ => true))
-                .ForMember(d => d.ApiKey, o => o.Ignore());
+                .ForMember(d => d.ApiKeyHash, o => o.Ignore());
             CreateMap<TenantUpdateRequest, Tenant>();
 
             CreateMap<TenantUser, TenantUserDto>();
