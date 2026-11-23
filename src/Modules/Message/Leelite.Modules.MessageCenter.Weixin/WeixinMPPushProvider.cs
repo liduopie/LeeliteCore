@@ -2,6 +2,7 @@
 
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 using Senparc.CO2NET;
 using Senparc.CO2NET.Cache;
@@ -9,6 +10,7 @@ using Senparc.CO2NET.Extensions;
 using Senparc.CO2NET.RegisterServices;
 using Senparc.Weixin;
 using Senparc.Weixin.Entities;
+using Senparc.Weixin.Exceptions;
 using Senparc.Weixin.MP.AdvancedAPIs;
 using Senparc.Weixin.MP.AdvancedAPIs.TemplateMessage;
 
@@ -20,11 +22,13 @@ namespace Leelite.Modules.MessageCenter.Weixin
     public class WeixinMPPushProvider : PushProviderBase
     {
         private readonly IUserOpenIDService _userOpenIDService;
+        private readonly ILogger<WeixinMPPushProvider> _logger;
         private WeixinMPOptions _config = new WeixinMPOptions();
 
-        public WeixinMPPushProvider(IUserOpenIDService userOpenIDService)
+        public WeixinMPPushProvider(IUserOpenIDService userOpenIDService, ILogger<WeixinMPPushProvider> logger)
         {
             _userOpenIDService = userOpenIDService;
+            _logger = logger;
 
             ProviderName = "WeixinMP";
 
@@ -157,31 +161,56 @@ namespace Leelite.Modules.MessageCenter.Weixin
 
         public override bool Push(PushRecord record)
         {
-            SendTemplateMessageResult result;
-            if (string.IsNullOrEmpty(_config.MiniProgramAppId))
+            // 构造请求与发送全程纳入异常捕获：取 OpenID/Senparc 调用抛穿会导致
+            // PushJob 页级 try 兜底、本页已推送记录的状态不落库。
+            try
             {
-                result = TemplateApi.SendTemplateMessage(_config.AppId, _userOpenIDService.GetOpenID(_config.AppId, record.UserId), record.TemplateCode, record.Url, new object());
-            }
-            else
-            {
-                result = TemplateApi.SendTemplateMessage(_config.AppId, _userOpenIDService.GetOpenID(_config.AppId, record.UserId), record.TemplateCode, "", new TemplateModel_MiniProgram()
+                SendTemplateMessageResult result;
+                if (string.IsNullOrEmpty(_config.MiniProgramAppId))
                 {
-                    appid = _config.MiniProgramAppId,
-                    pagepath = record.Url
-                });
-            }
+                    result = TemplateApi.SendTemplateMessage(_config.AppId, _userOpenIDService.GetOpenID(_config.AppId, record.UserId), record.TemplateCode, record.Url, new object());
+                }
+                else
+                {
+                    result = TemplateApi.SendTemplateMessage(_config.AppId, _userOpenIDService.GetOpenID(_config.AppId, record.UserId), record.TemplateCode, "", new TemplateModel_MiniProgram()
+                    {
+                        appid = _config.MiniProgramAppId,
+                        pagepath = record.Url
+                    });
+                }
 
-            if (result.errcode == 0)
-            {
-                WriteLineString(result.errmsg);
-                return true;
+                // 业务结果以响应 errcode 字段为准（0=受理成功）
+                if (result.errcode == 0)
+                {
+                    WriteLineString(result.errmsg);
+                    return true;
+                }
+                else
+                {
+                    MarkFailed(record, "ApiResponse", $"errcode={result.errcode}, errmsg={result.errmsg}");
+                    return false;
+                }
             }
-            else
+            catch (WeixinException e)
             {
-
-                WriteLineString(result.errmsg);
+                MarkFailed(record, "WeixinException", e.Message);
                 return false;
             }
+            catch (Exception e)
+            {
+                MarkFailed(record, "Exception", e.Message);
+                return false;
+            }
+        }
+
+        /// <summary>失败语义：记录留痕（State/Remark 随 PushJob.UpdateRange 落库），不再吞异常/错误响应恒 true。</summary>
+        private void MarkFailed(PushRecord record, string category, string message)
+        {
+            record.State = PushState.Failed;
+            record.Remark = $"[{category}] {message}";
+
+            WriteLineObject(message);
+            _logger.LogError("WeixinMP push failed [{Category}] {Message}, record {RecordId}, user {UserId}", category, message, record.Id, record.UserId);
         }
 
         public override void SetConfig(IDictionary<string, string> config)

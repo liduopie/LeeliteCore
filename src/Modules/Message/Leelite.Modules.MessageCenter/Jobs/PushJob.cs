@@ -52,7 +52,8 @@ namespace Leelite.Modules.MessageCenter.Jobs
         {
             LoadPlatforms();
 
-            // 获取过期的Session
+            // 获取待推送记录：Waiting 直推；Failed 且未达重试上限（RetriesNum<MaxRetryCount）
+            // 一并重投——计数达 3 次后为终态，不再轮询（管理端人工重置后可再投）。
             var parameter = new PushRecordQueryParameter()
             {
                 Pager = new PageParam()
@@ -61,7 +62,7 @@ namespace Leelite.Modules.MessageCenter.Jobs
                 },
 
                 Expired = false,
-                States = new PushState[] { PushState.Waiting }
+                RetryFailed = true
             };
 
             var query = new PagingQuery<PushRecord, PushRecordQueryParameter>(parameter);
@@ -85,7 +86,8 @@ namespace Leelite.Modules.MessageCenter.Jobs
                     {
                         if (!_providerCache.ContainsKey(record.PlatformId))
                         {
-                            record.State = PushState.Failed;
+                            // 平台未配置/未启用：同样按失败落账计数，避免无 Provider 记录无限轮询
+                            record.ApplyPushFailure();
                             continue;
                         }
 
@@ -96,7 +98,7 @@ namespace Leelite.Modules.MessageCenter.Jobs
                         if (provider.Push(record))
                             record.State = PushState.Succeed;
                         else
-                            record.State = PushState.Failed;
+                            record.ApplyPushFailure(); // State=Failed + 失败计数递增（达上限终态，不再重投）
                     }
 
                     _pushRecordRepository.UpdateRange(records);

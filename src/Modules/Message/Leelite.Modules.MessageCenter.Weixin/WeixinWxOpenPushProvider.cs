@@ -3,6 +3,7 @@ using Leelite.Modules.MessageCenter.Weixin;
 
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 using Senparc.CO2NET;
 using Senparc.CO2NET.Cache;
@@ -11,6 +12,7 @@ using Senparc.CO2NET.RegisterServices;
 using Senparc.Weixin;
 using Senparc.Weixin.Entities;
 using Senparc.Weixin.Entities.TemplateMessage;
+using Senparc.Weixin.Exceptions;
 using Senparc.Weixin.WxOpen.AdvancedAPIs;
 
 using System;
@@ -21,11 +23,13 @@ namespace Leelite.Modules.MessageCenter.Weixin
     public class WeixinWxOpenPushProvider : PushProviderBase
     {
         private readonly IUserOpenIDService _userOpenIDService;
+        private readonly ILogger<WeixinWxOpenPushProvider> _logger;
         private WeixinWxOpenOptions _config = new WeixinWxOpenOptions();
 
-        public WeixinWxOpenPushProvider(IUserOpenIDService userOpenIDService)
+        public WeixinWxOpenPushProvider(IUserOpenIDService userOpenIDService, ILogger<WeixinWxOpenPushProvider> logger)
         {
             _userOpenIDService = userOpenIDService;
+            _logger = logger;
 
             ProviderName = "WeixinWxOpen";
 
@@ -158,19 +162,44 @@ namespace Leelite.Modules.MessageCenter.Weixin
 
         public override bool Push(PushRecord record)
         {
-            var result = MessageApi.SendSubscribe(_config.AppId, _userOpenIDService.GetOpenID(_config.AppId, record.UserId), record.TemplateCode, new TemplateMessageData(), page: record.Url);
-
-            if (result.errcode == 0)
+            // 构造请求与发送全程纳入异常捕获：取 OpenID/Senparc 调用抛穿会导致
+            // PushJob 页级 try 兜底、本页已推送记录的状态不落库。
+            try
             {
-                WriteLineString(result.errmsg);
-                return true;
+                var result = MessageApi.SendSubscribe(_config.AppId, _userOpenIDService.GetOpenID(_config.AppId, record.UserId), record.TemplateCode, new TemplateMessageData(), page: record.Url);
+
+                // 业务结果以响应 errcode 字段为准（0=受理成功）
+                if (result.errcode == 0)
+                {
+                    WriteLineString(result.errmsg);
+                    return true;
+                }
+                else
+                {
+                    MarkFailed(record, "ApiResponse", $"errcode={result.errcode}, errmsg={result.errmsg}");
+                    return false;
+                }
             }
-            else
+            catch (WeixinException e)
             {
-
-                WriteLineString(result.errmsg);
+                MarkFailed(record, "WeixinException", e.Message);
                 return false;
             }
+            catch (Exception e)
+            {
+                MarkFailed(record, "Exception", e.Message);
+                return false;
+            }
+        }
+
+        /// <summary>失败语义：记录留痕（State/Remark 随 PushJob.UpdateRange 落库），不再吞异常/错误响应恒 true。</summary>
+        private void MarkFailed(PushRecord record, string category, string message)
+        {
+            record.State = PushState.Failed;
+            record.Remark = $"[{category}] {message}";
+
+            WriteLineObject(message);
+            _logger.LogError("WeixinWxOpen push failed [{Category}] {Message}, record {RecordId}, user {UserId}", category, message, record.Id, record.UserId);
         }
 
         public override void SetConfig(IDictionary<string, string> config)

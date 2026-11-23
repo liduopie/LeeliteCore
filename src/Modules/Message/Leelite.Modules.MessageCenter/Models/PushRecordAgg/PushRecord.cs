@@ -9,6 +9,27 @@ namespace Leelite.Modules.MessageCenter.Models.PushRecordAgg
         IState<PushState>
     {
         /// <summary>
+        /// 自动重试上限：Failed 记录累计失败达到该次数后为终态，
+        /// 不再被轮询重投（管理端人工重置 RetriesNum 后可再投）。
+        /// </summary>
+        public const int MaxRetryCount = 3;
+
+        /// <summary>
+        /// 是否仍可自动重试：Failed 且未达重试上限。
+        /// </summary>
+        public bool Retryable => State == PushState.Failed && RetriesNum < MaxRetryCount;
+
+        /// <summary>
+        /// 推送失败落账：State=Failed + 失败计数递增（达 <see cref="MaxRetryCount"/> 后为终态）。
+        /// 由 PushJob 在 Provider 返回 false 时统一调用；Remark 错误留痕由各 Provider 自行写入。
+        /// </summary>
+        public void ApplyPushFailure()
+        {
+            State = PushState.Failed;
+            RetriesNum++;
+        }
+
+        /// <summary>
         /// 用户标识
         /// </summary>
         public long UserId { get; set; }
