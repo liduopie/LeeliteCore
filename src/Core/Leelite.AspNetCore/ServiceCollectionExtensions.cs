@@ -2,6 +2,7 @@
 using Leelite.AspNetCore.Modular;
 using Leelite.Core;
 
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 
 namespace Microsoft.Extensions.DependencyInjection
@@ -15,14 +16,21 @@ namespace Microsoft.Extensions.DependencyInjection
             // IHttpContextAccessor（单例）：UseLeeliteWebCore 挂接的作用域解析器依赖它
             services.AddHttpContextAccessor();
 
-            // 管理面兜底鉴权：未显式标注 [Authorize]/[AllowAnonymous] 的端点一律要求已认证，
-            // 修复框架管道此前"默认匿名"导致的管理面 API 匿名暴露（B1 审查 C-1）。
-            // RequireAuthenticatedUser 不绑定单一 scheme——宿主内 cookie（管理 SPA）
-            // 与 TenantBearer（C 端 JWT）任一通过即可；应当匿名的端点
-            // （登录组、健康检查、/admin SPA 回退等）须显式标注 [AllowAnonymous]。
+            // 管理面兜底鉴权（两层语义，B2 终审 C-1 收紧）：
+            // ① FallbackPolicy——未显式标注 [Authorize]/[AllowAnonymous] 的端点
+            //    一律要求已认证，且只认 cookie 身份（Identity.Application，
+            //    IdentityUIModule AddCookie 的管理 SPA 登录 cookie）。修复 B1 版
+            //    "任一 scheme 通过即可"的残留缺口：TenantBearer（C 端 JWT）对
+            //    无标注管理面端点全量关闭——供应商令牌打管理台账/发放/冲正等
+            //    端点一律 401。
+            // ② 显式标注即白名单——C 端端点显式 [Authorize(AuthenticationSchemes
+            //    = TenantAuthDefaults.SchemeName)] 走自己的 policy，不受本兜底
+            //    影响；应当匿名的端点（登录组、健康检查、/admin SPA 回退等）
+            //    显式标注 [AllowAnonymous]。
             services.AddAuthorization(options =>
             {
-                options.FallbackPolicy = new AuthorizationPolicyBuilder()
+                options.FallbackPolicy = new AuthorizationPolicyBuilder(
+                        CookieAuthenticationDefaults.AuthenticationScheme)
                     .RequireAuthenticatedUser()
                     .Build();
             });
