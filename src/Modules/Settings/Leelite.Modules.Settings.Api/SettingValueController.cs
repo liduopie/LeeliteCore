@@ -6,17 +6,19 @@ using Leelite.Modules.Settings.Models.SettingValueAgg;
 namespace Leelite.Modules.Settings.WebApi
 {
     /// <summary>
-    /// ÉèÖÃÖµ RESTful ÃÅÃæ£¨¸´ºÏÖ÷¼ü TenantId/UserId/Name¡ª¡ªTenantId=0 ÇÒ
-    /// UserId=0 ÎªÓ¦ÓÃÅäÖÃ²ã£©¡£
+    /// è®¾ç½®å€¼ RESTful é—¨é¢ï¼ˆå¤åˆä¸»é”® TenantId/UserId/Nameâ€”â€”TenantId=0 ä¸”
+    /// UserId=0 ä¸ºåº”ç”¨é…ç½®å±‚ï¼‰ã€‚
     ///
-    /// B4 ĞŞ¸´£¨Ñ¯¼ÛÆ½Ì¨ÅäÖÃÏîÒ³Ğ´Í¨µÀ£©£ºÉ¾³ıÀúÊ·ÒÅÁôµÄ Put override
-    /// £¨[HttpPut("{LoginProvider}/{ProviderKey}")] + [FromRoute] ¸´ºÏ¼ü¡ª¡ª
-    /// Â·ÓÉ¶ÎÃûÔ´×Ô¾É Identity UserLogins ¸´ÖÆ¼ş£¬Óë SettingValueKey ÈıÊôĞÔ
-    /// È«²»Æ¥Åä£¬route °ó¶¨ºãÎªÄ¬ÈÏÖµ ¡ú Óë body Id ±È½Ï±Ø 400£»´«ÕæÊµÈı¶Î
-    /// ¸´ºÏ¼üÔòÂ·ÓÉ²»Æ¥Åä 404¡ª¡ª¸üĞÂÒÑ´æÔÚĞĞÎŞ¿ÉÓÃÍ¨µÀ£©¡£É¾³ıºó»ùÀà
-    /// RESTfulController.Put£¨[HttpPut("{id}")] + id [FromQuery]£©ÉúĞ§£º
-    /// PUT api/Settings/SettingValue/{Name}?TenantId=&amp;UserId=&amp;Name= ĞÎÌ¬
-    /// ¸´ºÏ¼ü¾­ query °ó¶¨Êµ²â¿É´ï£¨»ùÀà id Óë body.Id Ò»ÖÂĞÔĞ£Ñé±£Áô£©¡£
+    /// B4 ä¿®å¤ï¼ˆè¯¢ä»·å¹³å°é…ç½®é¡¹é¡µå†™é€šé“ï¼‰ï¼šåˆ é™¤å†å²é—ç•™çš„ Put override
+    /// ï¼ˆ[HttpPut("{LoginProvider}/{ProviderKey}")] + [FromRoute] å¤åˆé”®â€”â€”
+    /// è·¯ç”±æ®µåæºè‡ªæ—§ Identity UserLogins å¤åˆ¶ä»¶ï¼Œä¸ SettingValueKey ä¸‰å±æ€§
+    /// å…¨ä¸åŒ¹é…ï¼Œroute ç»‘å®šæ’ä¸ºé»˜è®¤å€¼ â†’ ä¸ body Id æ¯”è¾ƒå¿… 400ï¼›ä¼ çœŸå®ä¸‰æ®µ
+    /// å¤åˆé”®åˆ™è·¯ç”±ä¸åŒ¹é… 404â€”â€”æ›´æ–°å·²å­˜åœ¨è¡Œæ— å¯ç”¨é€šé“ï¼‰ã€‚åˆ é™¤ååŸºç±»
+    /// RESTfulController.Putï¼ˆ[HttpPut("{id}")] + id [FromQuery]ï¼‰ç”Ÿæ•ˆï¼š
+    /// PUT api/Settings/SettingValue/{Name}?TenantId=&amp;UserId=&amp;Name= å½¢æ€
+    /// å¤åˆé”®ç» query ç»‘å®šå®æµ‹å¯è¾¾ï¼ˆåŸºç±» id ä¸ body.Id ä¸€è‡´æ€§æ ¡éªŒä¿ç•™ï¼‰ã€‚
+    /// B5 ç¼–ç ä¿®å¤ï¼šç±»å¤´ XML æ³¨é‡ŠåŸä¸º GBK å­—èŠ‚ï¼ˆ4b79c23 å¼•å…¥ï¼‰ï¼Œé‡å†™ä¸º
+    /// UTF-8â€”â€”ä»…æ³¨é‡Šæ–‡æœ¬ï¼Œä»£ç é€»è¾‘é›¶æ”¹åŠ¨ã€‚
     /// </summary>
     public class SettingValueController : RESTfulController<SettingValue, SettingValueKey, SettingValueDto, SettingValueCreateRequest, SettingValueUpdateRequest, SettingValueQueryParameter>
     {
