@@ -219,7 +219,7 @@ namespace Leelite.Modules.MessageCenter.Jobs
                     Url = urlTemplateString == null ? "" : ProcessTemplate(urlTemplateString, msg),
                     State = PushState.Waiting,
                     ExpirationTime = msg.ExpirationTime,
-                    TemplateCode = currentTemplate.TemplateCode
+                    TemplateCode = currentTemplate == null ? "" : currentTemplate.TemplateCode
                 };
                 return record;
             }
