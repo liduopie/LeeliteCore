@@ -3,6 +3,8 @@ using Leelite.Modules.Settings.Dtos.SettingValueDtos;
 using Leelite.Modules.Settings.Interfaces;
 using Leelite.Modules.Settings.Models.SettingValueAgg;
 
+using Microsoft.AspNetCore.Mvc;
+
 namespace Leelite.Modules.Settings.WebApi
 {
     /// <summary>
@@ -19,7 +21,12 @@ namespace Leelite.Modules.Settings.WebApi
     /// 复合键经 query 绑定实测可达（基类 id 与 body.Id 一致性校验保留）。
     /// B5 编码修复：类头 XML 注释原为 GBK 字节（4b79c23 引入），重写为
     /// UTF-8——仅注释文本，代码逻辑零改动。
+    /// 注意：[Area] 特性必须在派生类上——基类路由模板的 [area] token
+    /// 从派生类特性解析，缺失会导致宿主启动期路由解析失败（B4 回归教训）。
     /// </summary>
+    [ApiController]
+    [Area("Settings")]
+    [Route("api/[area]/[controller]")]
     public class SettingValueController : RESTfulController<SettingValue, SettingValueKey, SettingValueDto, SettingValueCreateRequest, SettingValueUpdateRequest, SettingValueQueryParameter>
     {
         public SettingValueController(ISettingValueService service) : base(service)
