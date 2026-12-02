@@ -39,6 +39,10 @@ namespace Leelite.Modules.Hangfire
                 .UseRecommendedSerializerSettings()
                 .UsePostgreSqlStorage(config.GetConnectionString("HangfireConnection"));
 
+                // 关闭 Hangfire 层自动重试（默认 10 次指数退避）——重试语义统一由
+                // 业务侧自管（如采集失败走 DataSource 退避曲线），避免双重重试打架
+                configuration.UseFilter(new AutomaticRetryAttribute { Attempts = 0 });
+
                 configuration.UseConsole();
             });
 
