@@ -55,7 +55,9 @@ namespace AppHost
             }
             catch (Exception ex)
             {
-                Console.WriteLine(ex.Message);
+                // 打印完整异常（含内层异常与堆栈）——只打 Message 会丢排障关键信息；
+                // 进程退出码已由 HostManager.ReportStartFailure 置 1
+                Console.WriteLine(ex);
             }
         }
     }

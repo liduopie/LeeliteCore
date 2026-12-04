@@ -395,7 +395,7 @@ Leelite.Modules.FileStorage.UI / Home.UI / MessageCenter.Api。
 
 ## 线 B：ThirdParty（不在任何 sln 中，不阻塞主线）
 
-AuditLogging、Duende.IdentityServer.Admin 副本仅作参考；OpenIddict 方案确定后 Duende 副本可归档。
+AuditLogging、Duende.IdentityServer.Admin 副本仅作参考；OpenIddict 方案确定后 Duende 副本可归档。（2026-12-04：副本目录已从伞仓移除，历史在 GitHub 远端 `liduopie/LeeliteCore.ThirdParty`。）
 
 ## 每批通用验证清单
 
@@ -403,3 +403,72 @@ AuditLogging、Duende.IdentityServer.Admin 副本仅作参考；OpenIddict 方�
 2. 本批涉及/新解锁的测试项目全部执行。
 3. 批 6 起：AppHost `dotnet run` 启动冒烟，确认模块加载日志无失败。
 4. git 提交（一批一提交或一批一分支），保持可回滚。
+
+## 2026-12 架构评审修复（2026-12-04 执行完毕）
+
+针对架构评审发现的授权、多租户、后台任务与宿主健壮性问题的一批修复。以下为修复后框架行为的最终事实；Inquiry / Hub 两个应用侧的对应落地见各自仓的 DESIGN / DEPLOY / MIGRATION 文档。
+
+### RESTful 控制器默认管理面 Admin
+
+继承 `RESTfulController<,,,,,>` 且动作与控制器都没有任何授权/匿名标注的控制器，约定（`RestfulAuthorizeConvention`，`Leelite.Framework.WebApi/Authorization/`）自动为每个端点追加管理面 Admin 策略与 cookie scheme 限定——读与写一律要求管理面 Admin 角色，行为从「任意登录可访问」收紧为「仅 Admin」。控制器级出现任何 `[Authorize]` 或 `[AllowAnonymous]` 时，约定对整个控制器跳过；只在动作级出现时，该动作跳过、同控制器的其余动作照常追加（显式标注即白名单）——要放开整个控制器就在控制器级显式写授权，只放开个别端点就在动作级写。策略名、scheme 列表、角色名的统一常量在 `Leelite.AspNetCore/Authorization/LeeliteAuthorizationDefaults`；Admin 角色名可经配置 `Leelite:Authorization:AdminRoleName` 覆盖（空回落 `Admin`，Hangfire 面板与授权策略共用同一解析方法）。
+
+### 注册开关
+
+框架注册页受 `IdentityOptions.UserOptions.Register` 开关控制（`Leelite.Modules.Identity` 自有选项，经 Settings 应用级通道读取，**默认关闭**）：关闭时注册页的 GET 与 POST 都返回 404（登录页入口与 `_LoginPartial` 读同一开关，入口同步隐藏）。开启经后台 setting-values 配置页录入。
+
+### 多租户 Store 过滤
+
+多租户 Store（`MultiTenantStore`）的全部查询按 `IsEnabled && !IsDeleted` 过滤：禁用或已删除的租户不可解析（按 Id、按 identifier / ApiKey、按列表取都是）。后台任务经 `IMultiTenantStore` 按标识取租户时同样取不到——逐租户执行器（`ITenantScopedRunner`）的遍历因此天然跳过禁用/已删租户。
+
+### 租户 JWT Secret 门禁
+
+Production 环境下 `MultiTenant:Jwt:Secret` 不安全即拒绝启动（`AddMultiTenantAuth` 在注册 JwtBearer 之前执行，异常消息含配置键、命中原因与生成命令 `openssl rand -base64 48`）；其余环境（含 Staging）只记警告。不安全判定（`TenantJwtOptions.GetInsecureSecretReasons`）：等于开发默认密钥、长度不足 32 字符、含占位标记（`<TODO`、`dev-only`、`-dev-`、`local-only`、`change-me`，忽略大小写）。**未设 `ASPNETCORE_ENVIRONMENT` 即按 Production 处理**——每个宿主都要有替换了占位值的 Production 配置模板，本地运行必须显式 `ASPNETCORE_ENVIRONMENT=Development`。各宿主 Secret 各自独立生成（跨宿主 token 互认非预期）。
+
+### Hangfire
+
+- 面板 `/hangfire` 准入：管理面 cookie 已登录且具备 Admin 角色（`LeeliteDashboardAuthorizationFilter`；`Hangfire:DashboardEnabled` 默认 true、`Hangfire:DashboardRequireAdminRole` 默认 true）。匿名 401、已认证但非 Admin 403，不重定向登录页。纯 C 端 / worker 宿主没有登录链，面板准入对任何人都拒绝——这类宿主应配 `Hangfire:DashboardEnabled=false` 不挂载面板（Hub.Host、Inquiry.Host 已如此配置），共库时去管理宿主或应用宿主查看。
+- 队列配置 `Hangfire:Queues`：默认全监听；**配置 `[]` 等于默认全监听**（JSON 空数组不产生配置键，初始化器默认值得以保留）——不想让宿主消费任何队列须配 `Hangfire:EnableServer=false`（仅注册服务与只读面板）。配置里的队列名是字面量，代码里改了队列常量要同步改配置。
+- 启动期校验（`JobsService.StartAsync`，注册任务之前执行）：本宿主加载的全部启用的定时任务，其队列必须在监听列表里，违规全部收集后一次性抛出、宿主拒绝启动。`EnableServer=false` 时跳过校验，但定时任务照常登记。
+- 入队指定队列用 `BackgroundJob.Enqueue<T>(queue, expression)` 重载（队列名在前；任务方法返回 `Task` 时表达式类型是 `Expression<Func<T, Task>>`）。
+- 全局关闭自动重试（`AutomaticRetryAttribute { Attempts = 0 }`）；server 记录名缺省取入口程序集名（多 server 共库时以程序集名区分 worker 归属）。
+- **取消语义**：Hangfire 只在服务器停机与作业中止时触发取消令牌，没有按执行时长的超时取消。`Execute(PerformContext)` 经 `CancellationToken.ShutdownToken` 取到该令牌后透传给服务层与逐租户执行器（全部 5 个定时任务，含框架的发件箱投递）——停机时在租户边界提前结束当前一轮，已处理租户保持完整，剩余租户由下一轮定时触发或重启后 re-queue 补上；单租户方法内部只在只读查询上响应取消（`SaveChangesAsync` / 事务提交 / 入队 / 陈旧回收不传令牌），发件箱投递在批取前检查取消、批内不中断。
+
+### 事务切面与工作单元
+
+- AspectInjector 的织入是**类级触发**：类上要有 `[ServiceAspects]`，方法上的 `[UnitOfWork]` 才会织入；**特性不沿继承链传递**，派生类与重写的方法要显式再标。需要事务的服务类漏标时，方法内的多步写入会逐条独立提交。框架、Hub、Inquiry 三个测试项目各有一道全量织入守护（`ServiceAspectsWeavingGuardTests`）：自己声明了 `[UnitOfWork]` 方法的类漏标 `[ServiceAspects]` 时测试变红，并报出类名与方法名。
+- `IUnitOfWork` 新增 `Rollback()`（幂等，未激活时调用安全）与 `ExecuteAsync` / `ExecuteAsync<T>`：开事务 → 执行委托 → 提交，任何异常回滚后按原异常重抛（保留调用栈）；委托带 `CancellationToken`。嵌套是计数而不是保存点：内层失败会回滚整个工作单元，**委托内部不得捕获内层失败后降级继续**。
+- 后台路径约定：Hangfire 每个任务一个依赖注入作用域，任务类与它注入的仓储、`IUnitOfWork` 同作用域；仓储构造时把 DbContext 注册进工作单元，`ExecuteAsync` 才能开事务。第一个生产消费者是 Hub 的 `CollectorHost`。
+
+### 查询与写入仓储
+
+- `AsQueryable(predicate)` 带谓词时真正过滤（此前谓词被忽略），过滤结果不写回共享的查询根；无参返回全部。
+- `Exists()` / `ExistsAsync()` 不带条件时判断是否有任何记录（此前恒为 false）；`FindAsync()` 不带条件时返回全部（此前抛 `ArgumentNullException`）——与 `Count` / `Find` 的缺省语义一致。
+- 仓储方法签名上的取消令牌一律透传：查询方法传到查询执行，写入方法传到 `SaveChangesAsync`（保存中途被取消时整个保存回滚）。**不想让写入响应取消就不传令牌**——定时任务里的写序列（保存、事务提交、入队）按这个约定不传。
+- 内存提供程序响应预取消令牌、不响应执行中途的取消——测试里验证令牌透传要用预取消令牌；`SaveChangesAsync` 抛的是 `TaskCanceledException`（取消异常的派生类）。
+
+### 上提件清单（业务代码不要再写副本）
+
+| 上提件 | 命名空间 / 位置 | 用途与注意点 |
+|---|---|---|
+| `BusinessRuleException` / `ForbiddenAccessException` | `Leelite.Framework.Exceptions` | 分别映射 400 / 403 |
+| `ITreeMoveService` | `Leelite.Framework.Services` | 物化路径树的移动；与 Hub / Inquiry 本地版的命名空间 `…Service(s)` 一字之差，别引错 |
+| `ITenantScopedRunner` | `Leelite.Modules.MultiTenant.BackgroundJobs` | 逐租户执行委托并返回结果之和；不新建作用域；逐个覆盖当前租户上下文、结束后恢复原值；单租户异常记日志后继续；取消异常原样冒出（此时不返回累计和）；遍历范围已排除禁用/已删租户 |
+| `ICurrentUser` / `HttpCurrentUser` | `Leelite.AspNetCore.CurrentUser` | 用户 Id 取 uid 声明、其次 NameIdentifier（uid 空串亦回退）；`UserIdAsLong` 解析不了抛 403；**接口上区分不了租户用户与管理面用户**，调用方要知道自己的入口是哪一类身份 |
+| `UserClaimResolver` | `Leelite.Framework.Models.Audit` | 声明解析规则全仓唯一（审计拦截器与 `ICurrentUser` 共用），禁止复制 |
+| `AddLeeliteApiHostAuth()` | `Leelite.AspNetCore`（`Authentication`） | 纯 API 宿主的认证装配：两个 cookie scheme 的登录/拒绝 302 压平为 401 / 403 |
+| `AddNpgsqlDbContextWithAudit<TContext>(connectionString)` | `Leelite.Framework.EntityFramework` | Npgsql DbContext 注册 + 审计拦截器 + 压制待处理模型变更告警；多租户、Hub、Inquiry 三个模块都已切换 |
+| `ISmsSender` / `AliSmsSender` / `SmsSendException` / `SMSAliResponse` | `Leelite.Modules.MessageCenter.SMS`（Ali 实现在 `.SMS.Ali`） | 读 `SMSAli` 配置节、显式 HTTPS；`SmsSendException` 表示通道失败（可降级），`InvalidOperationException` 表示配置缺失 |
+
+接口约定：业务异常（实现 `IKnownStatusCodeException`，含 `BusinessRuleException`）经异常映射中间件返回对应状态码，响应体形状是 `{ title, status, message }`——**失败原因在 `message` 字段**（不是标准 ProblemDetails 的 `detail`）；前端全局响应拦截器读的也是 `error` / `message`，失败原因默认会以页面提示显示。
+
+既有行为备忘（评审确认，如实记录）：
+
+- `DeleteCommandHandler` 对不存在的 Id 静默成功（返回 true）并发布载荷为 null 的删除事件——调用方要自行确认存在性。
+- 仓储查询默认不跟踪，更新走「游离实例设 Modified」的全列覆盖——查询到更新之间的并发写入会被查询时的快照值覆盖。
+
+### 健康检查与宿主健壮性
+
+- 存活探针 `/health/live`（不含任何检查，进程活着即 Healthy）、就绪探针 `/health/ready`（只跑 `database` 标签的检查）；两个端点都必须允许匿名。
+- 500 的 ProblemDetails 不含异常消息与堆栈；宿主启动失败时打印完整异常并以退出码 1 结束（`HostManager` 兜底；JWT Secret 门禁、Hangfire 队列校验等 fail-fast 路径都经 `Host.StartAsync` 同步抛出、被此处接住）。
+- DataProtection：宿主级不设应用名（保持 DataProtection 的默认判别——按应用内容根路径隔离，各宿主发布目录不同）——不同宿主的登录 cookie 互不可解（浏览器 cookie 不区分端口，若统一应用名，管理宿主签发的登录 cookie 会被同域名的 C 端宿主解密并视为已登录）。敏感字段加密走专用 provider（固定应用名 `Leelite.ProtectedString`，各宿主的 `dp:` 密文互通）。密钥目录配置项 `DataProtection:KeyDirectory`：**生产（容器）必须配置**——未配置时密钥落在 `~/.aspnet/DataProtection-Keys`（有用户 profile 时未加密存储，容器重启后依赖该卷仍在；无 HOME 的容器退化为进程内临时密钥，重启后登录态与 `dp:` 密文全部失效）；配置了目录但不可写时启动失败（启动期探测，不留到首个登录/首条敏感写入时才 500）。
+- `DebugLogAspect`：参数序列化改为延迟求值（只在日志级别启用时才序列化），并对敏感属性名脱敏（`Password` / `Secret` / `ApiKey` / `Token` / `AuthConfig` 等；字典与 JSON 节点输出类型摘要，不展开内容）。
