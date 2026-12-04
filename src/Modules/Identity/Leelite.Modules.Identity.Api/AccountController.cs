@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Threading.Tasks;
 
+using Leelite.AspNetCore.Authorization;
 using Leelite.Modules.Identity.Models.UserAgg;
 
 using Microsoft.AspNetCore.Authorization;
@@ -71,7 +72,13 @@ namespace Leelite.Modules.Identity.WebApi
             return Ok(new { user.Id, userName = user.Account.UserName, nickName = user.NickName });
         }
 
+        /// <summary>
+        /// 登出 —— 显式 [Authorize]：仅要求已认证，不限定角色与 scheme。
+        /// 兜底策略（FallbackPolicy）同样不要求 Admin，但只认管理面 cookie scheme；
+        /// 此处写明意图，不再隐式依赖兜底策略（改动前后均允许任意已登录用户登出）。
+        /// </summary>
         [HttpPost]
+        [Authorize]
         public async Task<IActionResult> Logout()
         {
             await _signInManager.SignOutAsync();
@@ -127,8 +134,11 @@ namespace Leelite.Modules.Identity.WebApi
             public string Password { get; set; }
         }
 
+        /// <summary>
+        /// 管理端新增用户 —— 建号属于管理动作，收口为管理面 Admin 策略。
+        /// </summary>
         [HttpPost]
-        [Authorize]
+        [Authorize(Policy = LeeliteAuthorizationDefaults.AdminPolicy, AuthenticationSchemes = LeeliteAuthorizationDefaults.AdminSchemes)]
         public async Task<IActionResult> CreateUser([FromBody] CreateUserRequest request)
         {
             if (string.IsNullOrWhiteSpace(request?.UserName)

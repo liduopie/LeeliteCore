@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -14,6 +15,8 @@ using Leelite.Modules.Identity.Models.UserAgg;
 
 namespace Leelite.Modules.Identity.UI.Areas.Identity.Pages.Manage
 {
+    // 用户自助页面：显式 [Authorize] 仅要求已认证，不依赖兜底策略（Razor Pages 不经 RESTful 控制器约定）
+    [Authorize]
     public partial class EmailModel : PageModel
     {
         private readonly UserManager<User> _userManager;

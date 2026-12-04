@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
+using Leelite.AspNetCore.Authorization;
 using Leelite.Modules.IdentityServer.Admin.Dtos;
 using Leelite.Modules.IdentityServer.Admin.Services;
 
@@ -10,11 +11,11 @@ using Microsoft.AspNetCore.Mvc;
 namespace Leelite.Modules.IdentityServer.Admin.Api.Controllers
 {
     /// <summary>
-    /// OpenIddict 作用域管理 API。
+    /// OpenIddict 作用域管理 API —— 管理面动作，收口为 Admin 策略。
     /// </summary>
     [ApiController]
     [Route("api/oidc/scopes")]
-    [Authorize]
+    [Authorize(Policy = LeeliteAuthorizationDefaults.AdminPolicy, AuthenticationSchemes = LeeliteAuthorizationDefaults.AdminSchemes)]
     public class ScopesController : ControllerBase
     {
         private readonly IOpenIddictScopeService _service;

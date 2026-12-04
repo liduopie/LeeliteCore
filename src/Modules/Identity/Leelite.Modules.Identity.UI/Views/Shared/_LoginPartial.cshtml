@@ -1,4 +1,6 @@
 ﻿@inject SignInManager<User> SignInManager
+@using Leelite.Core.Settings
+@inject ISettingManager SettingManager
 
 <ul class="navbar-nav">
     @if (SignInManager.IsSignedIn(User))
@@ -14,9 +16,14 @@
     }
     else
     {
-        <li class="nav-item">
-            <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register">Register</a>
-        </li>
+        @* 注册开关关闭时不渲染 Register 链接（与 Register 页面读同一设置）；
+           IdentityOptions 为模块自定义选项，与 ASP.NET Core Identity 同名类型冲突，故用全限定名 *@
+        @if (SettingManager.GetApplicationOptions<Leelite.Modules.Identity.Options.IdentityOptions>(nameof(Leelite.Modules.Identity.Options.IdentityOptions)).UserOptions.Register)
+        {
+            <li class="nav-item">
+                <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register">Register</a>
+            </li>
+        }
         <li class="nav-item">
             <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login">Login</a>
         </li>

@@ -5,7 +5,11 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Threading.Tasks;
 
+using Leelite.Core.Settings;
 using Leelite.Modules.Identity.Models.UserAgg;
+
+// IdentityOptions 指模块自定义选项（与设置持久化同源），而非 ASP.NET Core Identity 的同名类型
+using IdentityOptions = Leelite.Modules.Identity.Options.IdentityOptions;
 
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -25,17 +29,20 @@ namespace Leelite.Modules.Identity.UI.Areas.Identity.Pages.Account
         private readonly UserManager<User> _userManager;
         private readonly ILogger<RegisterModel> _logger;
         private readonly IEmailSender _emailSender;
+        private readonly ISettingManager _settingManager;
 
         public RegisterModel(
             UserManager<User> userManager,
             SignInManager<User> signInManager,
             ILogger<RegisterModel> logger,
-            IEmailSender emailSender)
+            IEmailSender emailSender,
+            ISettingManager settingManager)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _logger = logger;
             _emailSender = emailSender;
+            _settingManager = settingManager;
         }
 
         [BindProperty]
@@ -44,6 +51,10 @@ namespace Leelite.Modules.Identity.UI.Areas.Identity.Pages.Account
         public string ReturnUrl { get; set; }
 
         public IList<AuthenticationScheme> ExternalLogins { get; set; }
+
+        // 注册开关（OnGet/OnPost 共用同一判断，避免表达式重复）
+        private bool RegisterEnabled =>
+            _settingManager.GetApplicationOptions<IdentityOptions>(nameof(IdentityOptions)).UserOptions.Register;
 
         public class InputModel
         {
@@ -65,14 +76,27 @@ namespace Leelite.Modules.Identity.UI.Areas.Identity.Pages.Account
             public string Email { get; set; }
         }
 
-        public async Task OnGetAsync(string returnUrl = null)
+        public async Task<IActionResult> OnGetAsync(string returnUrl = null)
         {
+            // 注册开关关闭时页面不可达（与 RegisterViewComponent 读同一设置）
+            if (!RegisterEnabled)
+            {
+                return NotFound();
+            }
+
             ReturnUrl = returnUrl;
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
+            return Page();
         }
 
         public async Task<IActionResult> OnPostAsync(string returnUrl = null)
         {
+            // 注册开关关闭时拒绝提交（防止绕过登录页入口直接 POST）
+            if (!RegisterEnabled)
+            {
+                return NotFound();
+            }
+
             returnUrl = returnUrl ?? Url.Content("~/");
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
             if (ModelState.IsValid)

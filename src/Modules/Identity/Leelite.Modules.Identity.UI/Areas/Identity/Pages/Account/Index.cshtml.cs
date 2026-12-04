@@ -8,7 +8,8 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace Leelite.Modules.Identity.UI.Areas.Identity.Pages.Account
 {
-    [AllowAnonymous]
+    // 空占位页面：登录后的默认落地页，要求已登录（不再匿名可达）
+    [Authorize]
     public class IndexModel : PageModel
     {
         public void OnGet()
