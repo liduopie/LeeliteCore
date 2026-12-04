@@ -17,6 +17,8 @@ namespace Leelite.Modules.MultiTenant.Services
     /// <summary>
     /// 租户用户服务。密码哈希格式见 TenantPasswordHasher（PBKDF2）。
     /// </summary>
+    // 类级触发特性：使本类声明的 [UnitOfWork] 方法（CreateAsync override）真正被事务切面织入
+    [ServiceAspects]
     public class TenantUserService : CrudService<TenantUser, long, TenantUserDto, TenantUserCreateRequest, TenantUserUpdateRequest, TenantUserQueryParameter>, ITenantUserService
     {
         public TenantUserService(

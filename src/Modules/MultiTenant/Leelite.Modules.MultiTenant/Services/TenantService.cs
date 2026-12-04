@@ -16,6 +16,9 @@ using Microsoft.Extensions.Logging;
 
 namespace Leelite.Modules.MultiTenant.Services
 {
+    // 类级触发特性：本类声明的 public 方法织入 DebugLog/ServiceLog/Validation/UnitOfWork
+    // 四切面，[UnitOfWork] 按方法过滤生效（不沿继承链传递，子类 override 需各自标注）
+    [ServiceAspects]
     public class TenantService : CrudService<Tenant, string, TenantDto, TenantCreateRequest, TenantUpdateRequest, TenantQueryParameter>, ITenantService
     {
         public TenantService(

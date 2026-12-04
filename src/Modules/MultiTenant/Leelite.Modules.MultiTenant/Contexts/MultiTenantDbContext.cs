@@ -27,7 +27,7 @@ namespace Leelite.Modules.MultiTenant.Contexts
             _tenantHolder = tenantHolder;
         }
 
-        /// <summary>当前请求解析出的租户信息（Finbuckle 管线按请求写入 TenantInfoHolder）</summary>
+        /// <summary>当前请求解析出的租户信息（UseMultiTenantCore 中间件按请求写入 TenantInfoHolder：匿名/ApiKey/请求头路径沿用 Finbuckle 解析结果，Bearer 路径由中间件按令牌声明查存储后写入并同步 Finbuckle 上下文）</summary>
         public ITenantInfo? TenantInfo => _tenantHolder.Current;
 
         /// <summary>当前租户标识（查询过滤器引用；未解析时 null → 过滤器天然无匹配，fail-closed）</summary>

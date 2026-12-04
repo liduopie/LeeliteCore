@@ -28,16 +28,26 @@ namespace Leelite.Modules.MultiTenant.MultiTenant
             _serviceProvider = serviceProvider;
         }
 
+        /// <summary>
+        /// 按主键取租户。有意的行为变更（2026-12 架构评审 A3）：仅返回启用且
+        /// 未删除的租户——禁用租户不能被任何解析策略定位（含主键直查）。
+        /// </summary>
         public async Task<TenantInfo?> GetAsync(string id)
         {
             using var scope = _serviceProvider.CreateScope();
             var dbContext = scope.ServiceProvider.GetRequiredService<MultiTenantContext>();
 
-            var tenant = await dbContext.Tenants.FirstOrDefaultAsync(t => t.Id == id);
+            var tenant = await dbContext.Tenants
+                .FirstOrDefaultAsync(t => t.Id == id && t.IsEnabled && !t.IsDeleted);
 
             return Map(tenant);
         }
 
+        /// <summary>
+        /// 按标识取租户（策略解析入口）。有意的行为变更（2026-12 架构评审 A3）：
+        /// 仅返回启用且未删除的租户——禁用租户不能被任何解析策略定位
+        /// （Name/ApiKeyHash/令牌声明来路一致对待，与 GetAllAsync 的过滤对齐）。
+        /// </summary>
         public async Task<TenantInfo?> GetByIdentifierAsync(string identifier)
         {
             if (string.IsNullOrEmpty(identifier)) return null;
@@ -47,7 +57,8 @@ namespace Leelite.Modules.MultiTenant.MultiTenant
 
             // identifier 两种来路：Name（header/claim 策略）或 ApiKeyHash
             //（ApiKey 策略传入前已哈希——明文不落库）
-            var tenant = await dbContext.Tenants.FirstOrDefaultAsync(t => t.Name == identifier || t.ApiKeyHash == identifier);
+            var tenant = await dbContext.Tenants
+                .FirstOrDefaultAsync(t => (t.Name == identifier || t.ApiKeyHash == identifier) && t.IsEnabled && !t.IsDeleted);
 
             return Map(tenant);
         }
