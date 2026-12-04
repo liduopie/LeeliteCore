@@ -8,6 +8,11 @@
 		<PackageReference Include="McMaster.NETCore.Plugins" Version="1.4.0" />
 		<PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="10.0.13" />
 		<PackageReference Include="Hangfire.Core" Version="1.8.25" />
+		<!-- 面板授权过滤器需要 AspNetCoreDashboardContext.GetHttpContext 扩展（位于 Hangfire.AspNetCore 程序集） -->
+		<PackageReference Include="Hangfire.AspNetCore" Version="1.8.25" />
+		<!-- IdentityConstants.ApplicationScheme（管理面 cookie scheme 契约，"Identity.Application"）
+		     由 Leelite.Core 的 FrameworkReference（Microsoft.AspNetCore.App 共享框架，含
+		     Microsoft.Extensions.Identity.Core）传递提供，无需再显式引用包 -->
 	</ItemGroup>
 
 	<ItemGroup>
