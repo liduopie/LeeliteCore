@@ -112,5 +112,34 @@ namespace Leelite.Framework.XUnitTest
             Assert.Equal(10, entry.TryCount);
             Assert.NotNull(entry.LastError);
         }
+
+        /// <summary>
+        /// 预取消令牌（F2 规格 4）：DispatchPendingAsync 在批取前抛取消异常——
+        /// 零投递（处理器未触达）、发件箱表未变（TryCount 不推进、记录不移除）。
+        /// </summary>
+        [Fact]
+        public async Task 预取消令牌_批取前抛取消_零投递_发件箱未变()
+        {
+            FailingHandler.HandledCount = 0;
+            FailingHandler.ShouldFail = false;
+            var context = BuildContext();
+            var provider = BuildProvider(context);
+            var outbox = provider.GetRequiredService<IOutboxDispatcher>();
+
+            await outbox.EnqueueAsync(new PaymentFailedEvent { OrderNo = "SO-004" }, "首次失败");
+            Assert.Equal(1, await context.EventOutbox.CountAsync());
+
+            using var cts = new CancellationTokenSource();
+            cts.Cancel();
+
+            await Assert.ThrowsAsync<OperationCanceledException>(
+                () => outbox.DispatchPendingAsync(cancellationToken: cts.Token));
+
+            // 零投递：记录未被动（TryCount 不推进）、处理器未触达
+            var entry = await context.EventOutbox.SingleAsync();
+            Assert.Equal(0, entry.TryCount);
+            Assert.Null(entry.LastTryAt);
+            Assert.Equal(0, FailingHandler.HandledCount);
+        }
     }
 }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 
 using Leelite.Core.Messaging;
@@ -22,9 +23,11 @@ namespace Leelite.Framework.EntityFramework.Domain.Outbox
 
         /// <summary>
         /// 扫描未成功投递的事件并重试：成功移除、失败累计次数并记录原因。
+        /// 传入的服务器停机令牌（Hangfire 侧触发）在批取前检查——取消时整轮退出、
+        /// 零投递；批内处理不响应取消。
         /// </summary>
         /// <returns>本次成功投递条数</returns>
-        Task<int> DispatchPendingAsync(int maxTryCount = 10, int batchSize = 100);
+        Task<int> DispatchPendingAsync(int maxTryCount = 10, int batchSize = 100, CancellationToken cancellationToken = default);
     }
 
     public class OutboxDispatcher : IOutboxDispatcher
@@ -60,13 +63,21 @@ namespace Leelite.Framework.EntityFramework.Domain.Outbox
             await _context.SaveChangesAsync();
         }
 
-        public async Task<int> DispatchPendingAsync(int maxTryCount = 10, int batchSize = 100)
+        public async Task<int> DispatchPendingAsync(int maxTryCount = 10, int batchSize = 100, CancellationToken cancellationToken = default)
         {
+            // 批取前检查一次取消（F2）：定时任务把服务器停机令牌传进来，停机/
+            // 作业中止时整轮退出、零投递；显式检查同时让 InMemory 这类不响应
+            // 异步取消的 provider（测试环境）与真实 provider 语义一致。
+            // 循环内不检查取消——一批最多 batchSize 条、处理很快，中途退出会让
+            // 已投递成功的条目来不及保存而被重复投递；SaveChangesAsync 也不传
+            // 令牌（写序列中途取消会留半完成状态）。
+            cancellationToken.ThrowIfCancellationRequested();
+
             var pending = await _context.EventOutbox
                 .Where(e => e.TryCount < maxTryCount)
                 .OrderBy(e => e.CreatedAt)
                 .Take(batchSize)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             var dispatched = 0;
 
