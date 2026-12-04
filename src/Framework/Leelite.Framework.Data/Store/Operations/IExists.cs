@@ -12,7 +12,7 @@ namespace Leelite.Framework.Data.Store.Operations
         /// <summary>
         /// 判断是否存在
         /// </summary>
-        /// <param name="predicate">条件</param>
+        /// <param name="predicate">条件；为 null 时判断是否存在任何记录（等价于集合非空）</param>
         bool Exists(Expression<Func<T, bool>> predicate = null);
     }
 }

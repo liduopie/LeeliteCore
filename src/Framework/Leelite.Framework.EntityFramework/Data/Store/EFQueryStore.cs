@@ -41,9 +41,9 @@ namespace Leelite.Framework.Data.Store
         public async Task<int> CountAsync(Expression<Func<TEntity, bool>> predicate = null, CancellationToken cancellationToken = default)
         {
             if (predicate == null)
-                return await AsQueryable().CountAsync();
+                return await AsQueryable().CountAsync(cancellationToken);
 
-            return await AsQueryable().CountAsync(predicate);
+            return await AsQueryable().CountAsync(predicate, cancellationToken);
         }
 
         #endregion
@@ -53,17 +53,19 @@ namespace Leelite.Framework.Data.Store
         /// <inheritdoc/>
         public bool Exists(Expression<Func<TEntity, bool>> predicate = null)
         {
+            // 缺省语义与 Count/Find 对齐：无谓词 = 是否有任何记录
             if (predicate == null)
-                return false;
+                return AsQueryable().Any();
             return AsQueryable().Any(predicate);
         }
 
         /// <inheritdoc/>
         public async Task<bool> ExistsAsync(Expression<Func<TEntity, bool>> predicate = null, CancellationToken cancellationToken = default)
         {
+            // 缺省语义与 CountAsync/FindAsync 对齐：无谓词 = 是否有任何记录
             if (predicate == null)
-                return false;
-            return await AsQueryable().AnyAsync(predicate);
+                return await AsQueryable().AnyAsync(cancellationToken);
+            return await AsQueryable().AnyAsync(predicate, cancellationToken);
         }
 
         #endregion
@@ -110,7 +112,9 @@ namespace Leelite.Framework.Data.Store
         /// <inheritdoc/>
         public async Task<IList<TEntity>> FindAsync(Expression<Func<TEntity, bool>> predicate = null, CancellationToken cancellationToken = default)
         {
-            return await AsQueryable().Where(predicate).ToListAsync(cancellationToken);
+            // 缺省语义与同步 Find 对齐：无谓词返回全部；AsQueryable(predicate)
+            // 对 null 谓词返回未过滤查询根（null 不能直接传给 Where）
+            return await AsQueryable(predicate).ToListAsync(cancellationToken);
         }
 
         /// <inheritdoc/>
@@ -124,7 +128,7 @@ namespace Leelite.Framework.Data.Store
         public async Task<PageList<TEntity>> FindPageListAsync<TQueryParameter>(IPagingQuery<TEntity, TQueryParameter> query, CancellationToken cancellationToken = default)
             where TQueryParameter : PageParameter<TEntity>
         {
-            return await query.PageListQueryAsync(AsQueryable());
+            return await query.PageListQueryAsync(AsQueryable(), cancellationToken);
         }
 
         #endregion

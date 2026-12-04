@@ -25,7 +25,8 @@ namespace Leelite.Framework.Data.Store.Operations
         /// <summary>
         /// 查找实体列表
         /// </summary>
-        /// <param name="predicate">条件</param>
+        /// <param name="predicate">条件；为 null 时返回全部实体（不过滤）</param>
+        /// <param name="cancellationToken">取消令牌（透传到查询执行）</param>
         Task<IList<T>> FindAsync(Expression<Func<T, bool>> predicate = null, CancellationToken cancellationToken = default);
 
         /// <summary>
@@ -39,6 +40,7 @@ namespace Leelite.Framework.Data.Store.Operations
         /// 分页查询
         /// </summary>
         /// <param name="query">查询对象</param>
+        /// <param name="cancellationToken">取消令牌（透传到查询执行）</param>
         Task<PageList<T>> FindPageListAsync<TQueryParameter>(IPagingQuery<T, TQueryParameter> query, CancellationToken cancellationToken = default)
              where TQueryParameter : PageParameter<T>;
     }

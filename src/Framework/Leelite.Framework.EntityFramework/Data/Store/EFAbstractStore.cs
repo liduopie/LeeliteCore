@@ -50,7 +50,9 @@ namespace Leelite.Framework.Data.Store
             if (Queryable == null)
                 AsNoTracking();
 
-            return Queryable;
+            // 谓词非空时返回过滤后的查询；不把过滤结果写回 Queryable 字段——
+            // 它是跨调用共享的查询根，写回会污染后续无参调用
+            return predicate == null ? Queryable : Queryable.Where(predicate);
         }
 
         /// <inheritdoc/>

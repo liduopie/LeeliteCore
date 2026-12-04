@@ -14,7 +14,8 @@ namespace Leelite.Framework.Data.Store.Operations
         /// <summary>
         /// 判断是否存在
         /// </summary>
-        /// <param name="predicate">条件</param>
+        /// <param name="predicate">条件；为 null 时判断是否存在任何记录（等价于集合非空）</param>
+        /// <param name="cancellationToken">取消令牌（透传到查询执行）</param>
         Task<bool> ExistsAsync(Expression<Func<T, bool>> predicate = null, CancellationToken cancellationToken = default);
     }
 }

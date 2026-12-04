@@ -39,7 +39,7 @@ namespace Leelite.Framework.Data.Store
 
             await DbSet.AddAsync(entity, cancellationToken);
 
-            await DbContext.SaveChangesAsync();
+            await DbContext.SaveChangesAsync(cancellationToken);
         }
 
         /// <inheritdoc/>
@@ -61,7 +61,7 @@ namespace Leelite.Framework.Data.Store
 
             await DbSet.AddRangeAsync(entities, cancellationToken);
 
-            await DbContext.SaveChangesAsync();
+            await DbContext.SaveChangesAsync(cancellationToken);
         }
 
         /// <inheritdoc/>
@@ -83,7 +83,7 @@ namespace Leelite.Framework.Data.Store
 
             DbSet.Remove(entity);
 
-            await DbContext.SaveChangesAsync();
+            await DbContext.SaveChangesAsync(cancellationToken);
         }
 
         /// <inheritdoc/>
@@ -102,7 +102,7 @@ namespace Leelite.Framework.Data.Store
         {
             DbSet.RemoveRange(entities);
 
-            await DbContext.SaveChangesAsync();
+            await DbContext.SaveChangesAsync(cancellationToken);
         }
 
         /// <inheritdoc/>
