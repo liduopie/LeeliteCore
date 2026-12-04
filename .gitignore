@@ -338,3 +338,5 @@ ASALocalRun/
 
 # 工具会话状态
 .mimosa/
+.v2c/
+.video_agent/

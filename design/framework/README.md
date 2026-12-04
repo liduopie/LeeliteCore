@@ -38,6 +38,7 @@
 - 仓储
 - 领域服务
 - 工作单元
+- DDD 落地待办：[ddd-todo.md](ddd-todo.md)
 
 ## 03. EntityFramework
 
