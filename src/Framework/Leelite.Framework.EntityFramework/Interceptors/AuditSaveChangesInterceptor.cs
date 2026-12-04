@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Security.Claims;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -11,6 +10,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 
 namespace Leelite.Framework.EntityFramework.Interceptors
 {
@@ -146,12 +147,12 @@ namespace Leelite.Framework.EntityFramework.Interceptors
         private object? ResolveUserId(Type targetType)
         {
             var user = _httpContextAccessor?.HttpContext?.User;
-            if (user?.Identity?.IsAuthenticated != true)
+            if (!UserClaimResolver.IsAuthenticated(user))
                 return GetDefaultValue(targetType);
 
-            // uid（租户用户 JWT）优先，其次 NameIdentifier（Identity/JWT sub 映射）
-            var raw = user.FindFirst("uid")?.Value
-                      ?? user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            // uid（租户用户 JWT）优先，其次 NameIdentifier（Identity/JWT sub 映射）——
+            // 解析规则在 UserClaimResolver（与 HttpCurrentUser 共用，全仓唯一）
+            var raw = UserClaimResolver.ResolveRawUserId(user!);
 
             if (string.IsNullOrEmpty(raw))
                 return GetDefaultValue(targetType);
@@ -165,24 +166,36 @@ namespace Leelite.Framework.EntityFramework.Interceptors
         private string ResolveUserName()
         {
             var user = _httpContextAccessor?.HttpContext?.User;
-            if (user?.Identity?.IsAuthenticated != true)
-                return string.Empty;
 
-            return user.FindFirst(ClaimTypes.Name)?.Value
-                   ?? user.Identity.Name
-                   ?? string.Empty;
+            return user == null ? string.Empty : UserClaimResolver.ResolveUserName(user);
         }
     }
 
     public static class AuditInterceptorServiceCollectionExtensions
     {
         /// <summary>
-        /// 注册审计戳填充拦截器（单例），供 AddDbContext 的
-        /// IServiceProvider 重载 optionsAction 里 AddInterceptors 取用。
+        /// 注册审计戳填充拦截器（单例，TryAdd 幂等——重复调用不覆盖既有注册），
+        /// 供 AddDbContext 的 IServiceProvider 重载 optionsAction 里
+        /// AddInterceptors 取用；AddNpgsqlDbContextWithAudit 内部已收编本注册。
+        /// 工厂委托里做两件事：①经 DI 构造（注入 IHttpContextAccessor——审计身份
+        /// 解析完全依赖它，必须走激活注入而不是无参构造）；②经
+        /// ProtectedStringConverter.TrySubscribeUnprotectFailed 幂等订阅解密失败
+        /// 回调（解密失败记 LogError，回调第一参数是脱敏描述 purpose + 长度，
+        /// 不透出密文全文；TrySubscribe 保证多容器解析时后到者不覆盖先到者）
         /// </summary>
         public static IServiceCollection AddAuditInterceptor(this IServiceCollection services)
         {
-            services.AddSingleton<Interceptors.AuditSaveChangesInterceptor>();
+            services.TryAddSingleton<Interceptors.AuditSaveChangesInterceptor>(sp =>
+            {
+                Encryption.ProtectedStringConverter.TrySubscribeUnprotectFailed((ciphertextDescription, ex) =>
+                {
+                    sp.GetService<ILoggerFactory>()?
+                        .CreateLogger("Leelite.Framework.EntityFramework.Encryption.ProtectedStringConverter")
+                        .LogError(ex, "敏感字段解密失败，返回原密文占位（{Description}）", ciphertextDescription);
+                });
+
+                return new Interceptors.AuditSaveChangesInterceptor(sp.GetService<IHttpContextAccessor>());
+            });
             return services;
         }
     }

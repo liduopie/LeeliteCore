@@ -34,11 +34,13 @@ namespace Leelite.Framework.Service.Commands
 
         public async Task<TDto> Handle(UpdateCommand<TUpdateRequest, TDto, TEntity, TKey> request, CancellationToken cancellationToken)
         {
-            // 先按主键加载已跟踪实体，再映射补丁（先查再改）。
-            // 原实现直接 Map 出 detached 实体整体替换——未随请求携带的字段
-            // （租户标识/审计字段等）会被清空，租户化实体还会触发写入强制
-            // 拒绝（实体租户与当前租户不匹配）。改为已跟踪实体补丁后：
-            // 租户化实体的查询过滤器在此生效，跨租户/不存在的 Id 均不可见。
+            // 按主键加载实体再映射补丁（先查再改）。仓储查询默认不跟踪，
+            // FindAsync 返回的是游离实例——加载是为了拿到库中现值：请求 DTO
+            // 未携带的字段（租户标识/审计字段等）保留现值，补丁后经
+            // UpdateAsync 整体落库（全列更新）。
+            // 原实现直接 Map 出 detached 实体整体替换——DTO 上没有的字段全落
+            // 默认值，租户化实体还会触发写入强制拒绝（实体租户与当前租户不
+            // 匹配）。租户化实体的查询过滤器在此生效，跨租户/不存在的 Id 均不可见。
             var entity = (await _repository.FindAsync(e => e.Id.Equals(request.Source.Id), cancellationToken)).FirstOrDefault();
 
             if (entity == null)

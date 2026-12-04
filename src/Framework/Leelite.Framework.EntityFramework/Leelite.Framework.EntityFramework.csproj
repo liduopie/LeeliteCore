@@ -7,6 +7,9 @@
   <ItemGroup>
     <!-- DataProtection 由根 Directory.Build.props 统一注入（敏感字段透明加密用） -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.13" />
+    <!-- Npgsql provider 显式声明（此前靠 Extensions.EntityFramework 传递；本项目的
+         AddNpgsqlDbContextWithAudit 与 OutboxDesignTimeFactory 直接使用 UseNpgsql） -->
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
   </ItemGroup>
 
   <!-- 审计戳拦截器读取当前 HTTP 用户（IHttpContextAccessor） -->

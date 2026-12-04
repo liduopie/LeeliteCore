@@ -41,7 +41,27 @@ namespace Leelite.Framework.XUnitTest
             services.AddScoped<IMessageDispatcher, MessageDispatcher>();
             services.AddScoped<IUnitOfWork>(sp => new Leelite.Framework.Domain.UnitOfWork.EFUnitOfWork(sp.GetRequiredService<IMessageDispatcher>()));
             var provider = services.BuildServiceProvider();
-            return (provider, provider.GetRequiredService<IUnitOfWork>());
+            var unitOfWork = provider.GetRequiredService<IUnitOfWork>();
+            // A6 起 Begin 在无已注册 context 时 fail-fast（不再静默空转）：
+            // 本组用例只验证事件登记/分发时序，挂一个最小 DbContext 替身放行事务语义
+            unitOfWork.Register(new StubDbContext());
+            return (provider, unitOfWork);
+        }
+
+        /// <summary>最小 IDbContext 替身：事务操作为空操作，事件时序用例不关心事务本体</summary>
+        private sealed class StubDbContext : Leelite.Framework.Domain.Context.IDbContext
+        {
+            public System.Data.Common.DbConnection GetConnection() => null;
+
+            public System.Data.Common.DbTransaction BeginTransaction(System.Data.IsolationLevel isolationLevel) => null;
+
+            public Task<System.Data.Common.DbTransaction> BeginTransactionAsync(System.Data.IsolationLevel isolationLevel, CancellationToken cancellationToken = default) => Task.FromResult<System.Data.Common.DbTransaction>(null);
+
+            public void UseTransaction(System.Data.Common.DbTransaction transaction) { }
+
+            public void CommitTransaction() { }
+
+            public void RollbackTransaction() { }
         }
 
         [Fact]
