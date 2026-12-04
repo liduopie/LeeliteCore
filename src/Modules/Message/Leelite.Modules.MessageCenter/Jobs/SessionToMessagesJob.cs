@@ -17,7 +17,7 @@ using System.Linq;
 
 namespace Leelite.Modules.MessageCenter.Jobs
 {
-    [RecurringJob("*/1 * * * *", RecurringJobId = "将会话展开成用户消息")]
+    [RecurringJob("*/1 * * * *", RecurringJobId = "将会话展开成用户消息", Queue = HangfireQueues.MessageCenter)]
     public class SessionToMessagesJob : IRecurringJob
     {
         private readonly ISessionRepository _sessionRepository;

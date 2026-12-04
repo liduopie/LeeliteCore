@@ -11,7 +11,6 @@ using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Text;
-using System.Text.Json;
 
 namespace Leelite.Modules.MessageCenter.SMS.Ali
 {
@@ -57,8 +56,9 @@ namespace Leelite.Modules.MessageCenter.SMS.Ali
 
                 // SDK CommonRequest 模式对 HTTP 4xx 不抛异常（错误 JSON 原样返回，
                 // 实测假密钥 status=404 InvalidAccessKeyId 仍走正常返回），
-                // 业务结果以响应 Code 字段为准（OK=受理成功）。
-                if (!IsAccepted(body, out var code))
+                // 业务结果以响应 Code 字段为准（OK=受理成功）——判定经
+                // SMSAliResponse 共用实现（与 AliSmsSender 同源，禁止再复制）
+                if (!SMSAliResponse.IsAccepted(body, out var code))
                 {
                     MarkFailed(record, "ApiResponse", $"Code={code ?? "N/A"}, body={body}");
                     return false;
@@ -81,29 +81,6 @@ namespace Leelite.Modules.MessageCenter.SMS.Ali
             }
 
             return true;
-        }
-
-        /// <summary>阿里云 SendSms 受理成功判定：响应 JSON 的 Code=OK。</summary>
-        private static bool IsAccepted(string body, out string code)
-        {
-            code = null;
-
-            try
-            {
-                using var doc = JsonDocument.Parse(body);
-
-                if (doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("Code", out var prop))
-                {
-                    code = prop.GetString();
-                }
-
-                return string.Equals(code, "OK", StringComparison.OrdinalIgnoreCase);
-            }
-            catch (JsonException)
-            {
-                // 非 JSON 响应视为失败
-                return false;
-            }
         }
 
         /// <summary>失败语义：记录留痕（State/Remark 随 PushJob.UpdateRange 落库），不再吞异常/错误响应恒 true。</summary>

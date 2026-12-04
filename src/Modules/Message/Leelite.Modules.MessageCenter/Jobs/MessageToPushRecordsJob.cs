@@ -18,7 +18,7 @@ using Leelite.Modules.MessageCenter.Models.TemplateAgg;
 
 namespace Leelite.Modules.MessageCenter.Jobs
 {
-    [RecurringJob("*/1 * * * *", RecurringJobId = "将消息展开成推送记录")]
+    [RecurringJob("*/1 * * * *", RecurringJobId = "将消息展开成推送记录", Queue = HangfireQueues.MessageCenter)]
     public class MessageToPushRecordsJob : IRecurringJob
     {
         private readonly IMessageTypeRepository _messageTypeRepository;

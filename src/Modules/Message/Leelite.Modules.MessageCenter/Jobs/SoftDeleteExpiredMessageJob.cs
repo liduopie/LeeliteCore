@@ -13,7 +13,7 @@ using System;
 
 namespace Leelite.Modules.MessageCenter.Jobs
 {
-    [RecurringJob("*/1 * * * *", RecurringJobId = "软删除过期消息")]
+    [RecurringJob("*/1 * * * *", RecurringJobId = "软删除过期消息", Queue = HangfireQueues.MessageCenter)]
     public class SoftDeleteExpiredMessageJob : IRecurringJob
     {
         private readonly IMessageRepository _messageRepository;

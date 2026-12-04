@@ -13,7 +13,7 @@ using System.Collections.Generic;
 
 namespace Leelite.Modules.MessageCenter.Jobs
 {
-    [RecurringJob("*/1 * * * *", RecurringJobId = "消息推送任务")]
+    [RecurringJob("*/1 * * * *", RecurringJobId = "消息推送任务", Queue = HangfireQueues.MessageCenter)]
     public class PushJob : IRecurringJob
     {
         private readonly IPushPlatformRepository _platformRepository;
